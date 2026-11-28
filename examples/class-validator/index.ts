@@ -29,11 +29,13 @@ function IsCPF(validationOptions?: ValidationOptions) {
   }
 }
 
+// Aplica o decorator @IsCPF() em um DTO de exemplo.
 class CreateUserDto {
   @IsCPF()
   cpf!: string
 }
 
+// Instancia o DTO, executa a validação e retorna os constraints em caso de erro.
 async function run(cpf: string) {
   const dto = new CreateUserDto()
   dto.cpf = cpf
@@ -44,5 +46,6 @@ async function run(cpf: string) {
     : { valid: false, message: errors[0].constraints }
 }
 
+// Testa um CPF válido e um CPF com dígito verificador inválido.
 console.log(await run('906.259.666-51')) // -> { valid: true }
 console.log(await run('906.259.666-52')) // -> { valid: false, message: { isCPF: 'cpf não é um CPF válido' } }
