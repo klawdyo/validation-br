@@ -96,4 +96,11 @@ describe('NUP17', () => {
     });
   });
 
+  describe('redact', () => {
+    test('Deve ocultar sequencial e DVs mantendo órgão protocolizador e ano', () => {
+      expect(new NUP17('23037.001537/2021-16').redact()).toBe(
+        '23037.******/2021-**'
+      );
+    });
+  });
 });

@@ -107,4 +107,12 @@ describe('Certidao', () => {
         expect(() => Certidao.checksum('123')).toThrow();
         expect(() => Certidao.checksum('1'.repeat(31))).toThrow();
     });
+
+    describe('redact', () => {
+        test('Deve ocultar os dados da matrícula mantendo apenas o ano do registro', () => {
+            const cert = new Certidao('131128 01 55 2010 1 00014 192 0006001 00');
+
+            expect(cert.redact()).toBe('****** ** ** 2010 * ***** *** ******* **');
+        });
+    });
 });

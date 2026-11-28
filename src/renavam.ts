@@ -96,6 +96,15 @@ export class Renavam extends Base {
   //
 
   /**
+   * Oculta os 6 primeiros dígitos e o dígito verificador do RENAVAM,
+   * mantendo os 4 dígitos finais antes do traço.
+   * Ex.: `******8837-*`
+   */
+  redact(): string {
+    return `******${this._value.slice(6, 10)}-*`;
+  }
+
+  /**
    *
    * Gera um número válido
    *

@@ -184,6 +184,15 @@ export class JudicialProcess extends Base {
   //
 
   /**
+   * Oculta o número sequencial do processo e os dígitos verificadores,
+   * mantendo ano, segmento da justiça, tribunal e unidade de origem.
+   * Ex.: `*******-**.2016.4.05.8400`
+   */
+  redact(): string {
+    return `*******-**.${this._value.slice(9, 13)}.${this._value.slice(13, 14)}.${this._value.slice(14, 16)}.${this._value.slice(16, 20)}`;
+  }
+
+  /**
    * fake()
    * Gera um número válido
    *

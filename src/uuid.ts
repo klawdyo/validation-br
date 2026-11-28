@@ -27,6 +27,15 @@ export class UUID extends Base {
 
   }
 
+  /**
+   * Oculta os blocos centrais do UUID, mantendo o primeiro bloco (8 chars)
+   * e os 4 últimos caracteres do bloco final.
+   * Ex.: `01234567-****-****-****-********abcd`
+   */
+  redact(): string {
+    return `${this._value.slice(0, 8)}-****-****-****-********${this._value.slice(-4)}`;
+  }
+
   //
   // STATIC
   //

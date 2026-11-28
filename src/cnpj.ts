@@ -134,6 +134,15 @@ export class CNPJ extends Base {
   //
 
   /**
+   * Oculta os 5 primeiros dígitos da raiz e os 2 dígitos verificadores,
+   * mantendo os 3 últimos dígitos da raiz e o número da filial.
+   * Ex.: `**.***.333/0001-**`
+   */
+  redact(): string {
+    return `**.***.${this._value.slice(5, 8)}/${this._value.slice(8, 12)}-**`;
+  }
+
+  /**
    * checksum()
    * Calcula o dígito verificador de um número SEM o dígito incluído
    *

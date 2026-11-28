@@ -78,5 +78,16 @@ describe('PixCopyPaste', () => {
       });
     });
   });
+
+  describe('redact', () => {
+    test('Deve ocultar o miolo do payload EMV mantendo cabeçalho inicial e tag CRC final', () => {
+      expect(new PixCopyPaste(pixStone).redact()).toBe(
+        '000201010212...***...6304FF60'
+      );
+      expect(new PixCopyPaste(pixManual).redact()).toBe(
+        '000201265500...***...630455CF'
+      );
+    });
+  });
 });
 

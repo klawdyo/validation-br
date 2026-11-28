@@ -72,4 +72,12 @@ describe('UUID', () => {
       expect(uuid.value).toHaveLength(32)
     });
   });
+
+  describe('redact', () => {
+    test('Deve ocultar os blocos centrais do UUID mantendo o primeiro bloco e os 4 últimos caracteres', () => {
+      const uuid = new UUID('01234567-0123-4567-8900-00000000abcd');
+
+      expect(uuid.redact()).toBe('01234567-****-****-****-********abcd');
+    });
+  });
 });

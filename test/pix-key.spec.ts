@@ -77,4 +77,16 @@ describe('PixKey', () => {
       expect(new PixKey(value)).toBeDefined();
     });
   });
+
+  describe('redact', () => {
+    test('Deve delegar a ocultação conforme o tipo da chave Pix', () => {
+      expect(new PixKey('74172316085').redact()).toBe('***.723.160-**');
+      expect(new PixKey('99360938000180').redact()).toBe('**.***.938/0001-**');
+      expect(new PixKey('klawdyo@gmail.com').redact()).toBe('kl***o@gmail.com');
+      expect(new PixKey('+5584999873456').redact()).toBe('+55 84 9****-**56');
+      expect(new PixKey('01234567-0123-4567-8900-000000000000').redact()).toBe(
+        '01234567-****-****-****-********0000'
+      );
+    });
+  });
 });

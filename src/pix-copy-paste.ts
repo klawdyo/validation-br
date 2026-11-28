@@ -11,6 +11,15 @@ export class PixCopyPaste extends Base {
     this.validate();
   }
 
+  /**
+   * Oculta o miolo do payload EMV (chave Pix, nome do recebedor, cidade e valor),
+   * mantendo os 12 primeiros caracteres (cabeçalho) e os 8 últimos (tag CRC `6304XXXX`).
+   * Ex.: `000201010212...***...6304FF60`
+   */
+  redact(): string {
+    return `${this._value.slice(0, 12)}...***...${this._value.slice(-8)}`;
+  }
+
   //
   //
   // static

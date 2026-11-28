@@ -100,4 +100,11 @@ describe('CarPlate', () => {
         expect(carplate.value).toHaveLength(7)
       });
     });
+
+  describe('redact', () => {
+    test('Deve ocultar os 2 caracteres centrais da placa mantendo letras iniciais e 2 últimos dígitos', () => {
+      expect(new CarPlate('AAA-1A34').redact()).toBe('AAA-**34');
+      expect(new CarPlate('AAA-0000').redact()).toBe('AAA-**00');
+    });
+  });
 });

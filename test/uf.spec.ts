@@ -101,4 +101,10 @@ describe('UF', () => {
 
     });
   });
+
+  describe('redact', () => {
+    test('Deve ocultar integralmente a sigla da UF', () => {
+      expect(new UF('RN').redact()).toBe('**');
+    });
+  });
 });

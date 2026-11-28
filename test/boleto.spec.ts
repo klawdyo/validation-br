@@ -238,4 +238,15 @@ describe('Boleto', () => {
       expect(fromBarcode.expiresAt?.toISOString().substring(0, 10)).toBe('2022-05-10');
     });
   });
+
+  describe('redact', () => {
+    test('Deve ocultar o miolo do boleto mantendo banco+moeda e os 4 últimos dígitos', () => {
+      const barcode = '10499898100000214032006561000100040099726390';
+      const linha = '10492006506100010004200997263900989810000021403';
+      const expected = '10492.***** *****.****** *****.****** * **********1403';
+
+      expect(new Boleto(linha).redact()).toBe(expected);
+      expect(new Boleto(barcode).redact()).toBe(expected);
+    });
+  });
 });

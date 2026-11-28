@@ -39,6 +39,19 @@ export class Email extends Base {
     return isEmail(this._value);
   }
 
+  /**
+   * Oculta parte do usuário (parte local) mantendo o domínio visível.
+   * Para local com até 2 caracteres exibe o 1º caractere + `***`;
+   * acima disso exibe os 2 primeiros + `***` + último caractere.
+   * Ex.: `kl***o@gmail.com` / `a***@b.co`
+   */
+  redact(): string {
+    if (this._local.length <= 2) {
+      return `${this._local[0]}***@${this._domain}`;
+    }
+    return `${this._local.slice(0, 2)}***${this._local.slice(-1)}@${this._domain}`;
+  }
+
   //
   // STATIC
   //

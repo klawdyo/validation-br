@@ -157,6 +157,16 @@ export class Phone extends Base {
   }
 
   /**
+   * Oculta 6 dígitos do telefone, mantendo DDI, DDD, dígito `9` (em celulares)
+   * e os 2 últimos dígitos.
+   * Ex.: `+55 84 9****-**56` (celular) / `+55 84 ****-**54` (fixo)
+   */
+  redact(): string {
+    const prefix = this._isMobile ? `${this._phone[0]}****` : '****';
+    return `${this._ddi} ${this._ddd} ${prefix}-**${this._phone.slice(-2)}`;
+  }
+
+  /**
    * Devolve o checksum
    *
    */

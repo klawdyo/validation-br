@@ -140,4 +140,10 @@ describe('CEP', () => {
       }
     );
   });
+
+  describe('redact', () => {
+    test('Deve ocultar o logradouro mantendo apenas os 2 primeiros dígitos da região postal', () => {
+      expect(new CEP('59650-000').redact()).toBe('59***-***');
+    });
+  });
 });

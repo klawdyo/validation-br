@@ -124,6 +124,15 @@ export class CAEPF extends Base {
   //
 
   /**
+   * Oculta os 3 primeiros dígitos, o sequencial da atividade e os 2 DVs,
+   * mantendo os 6 dígitos centrais (derivados do CPF).
+   * Ex.: `***.422.600/***-**`
+   */
+  redact(): string {
+    return `***.${this._value.slice(3, 6)}.${this._value.slice(6, 9)}/***-**`;
+  }
+
+  /**
    * checksum()
    * Calcula o dígito verificador de um número SEM o dígito incluído
    *

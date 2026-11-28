@@ -114,6 +114,15 @@ export class CNH extends Base {
   //
 
   /**
+   * Oculta os 6 primeiros dígitos e os 2 dígitos verificadores da CNH,
+   * mantendo os 3 dígitos finais antes do traço.
+   * Ex.: `******359-**`
+   */
+  redact(): string {
+    return `******${this._value.slice(6, 9)}-**`;
+  }
+
+  /**
    *
    * checksum()
    * Calcula o dígito verificador de um número SEM o dígito incluído

@@ -38,6 +38,25 @@ export class PixKey extends Base {
     return this._type;
   }
 
+  /**
+   * Delega a ocultação para a classe correspondente ao tipo identificado da chave Pix
+   * (`CPF`, `CNPJ`, `Email`, `Phone` ou `UUID`).
+   */
+  redact(): string {
+    switch (this._type) {
+      case PixKeys.cpf:
+        return new CPF(this._value).redact();
+      case PixKeys.cnpj:
+        return new CNPJ(this._value).redact();
+      case PixKeys.email:
+        return new Email(this._value).redact();
+      case PixKeys.phone:
+        return new Phone(this._value).redact();
+      default:
+        return new UUID(this._value).redact();
+    }
+  }
+
   //
   //
   // STATIC

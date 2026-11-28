@@ -289,6 +289,16 @@ export class Boleto extends Base {
   //
 
   /**
+   * Oculta o miolo da linha digitável, mantendo o código do banco + moeda (5 primeiros dígitos)
+   * e os 4 últimos dígitos do valor.
+   * Ex.: `10492.***** *****.****** *****.****** * **********1403`
+   */
+  redact(): string {
+    const line = this.toString();
+    return `${line.slice(0, 5)}.***** *****.****** *****.****** * **********${line.slice(-4)}`;
+  }
+
+  /**
    * checksum()
    * Calcula o DV geral (Módulo 11) a partir dos 43 dígitos do código de
    * barras SEM o DV geral (banco + moeda + fator de vencimento + valor + campo livre)
