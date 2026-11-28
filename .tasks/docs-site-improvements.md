@@ -4,8 +4,8 @@ Arquivo para consolidar ideias e tarefas para a próxima etapa de evolução do 
 
 ## 1. Investigação da branch `gh-pages`
 
-- [ ] Verificar a branch `gh-pages` existente no repositório (possivelmente não é a original e pode estar roubando views/tráfego da documentação correta).
-- [ ] Confirmar qual é a origem oficial publicada em `https://validation-br.js.org/` e remover/corrigir qualquer duplicidade.
+- [x] Verificar a branch `gh-pages` existente no repositório (era uma cópia antiga de set/2024 publicada em `https://klawdyo.github.io/validation-br/`).
+- [x] Desativar o GitHub Pages do repositório e remover a branch remota `origin/gh-pages` (site oficial permanece na Vercel em `https://validation-br.js.org/`).
 
 ## 2. Tela inicial (`/`) — Grid de 8 cards (4 colunas × 2 linhas)
 
