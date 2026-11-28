@@ -1,12 +1,25 @@
 # validation-br
 
-> Procurando a versão 1? Veja a [documentação da v1](https://validation-br.js.org/v1/) ou a [branch `v1`](https://github.com/klawdyo/validation-br/tree/v1) no GitHub.
+> **Documentação oficial:** [validation-br.js.org](https://validation-br.js.org/) (v2) · Procurando a versão 1? Veja a [documentação da v1](https://validation-br.js.org/v1/) ou a [branch `v1`](https://github.com/klawdyo/validation-br/tree/v1) no GitHub.
 
 Biblioteca de validação de documentos pessoais do Brasil com suporte a CPF, CNPJ (numérico e alfanumérico), CAEPF, Título Eleitoral, PIS/PASEP, CNH, Telefone, E-mail, UUID, Placa de Veículo (padrão antigo e Mercosul), Chave Pix e Pix Copia e Cola. Também valida numerações de outros tipos de registros como RENAVAM, Processos Judiciais, Número de Protocolo do Governo Federal, Objetos registrados de Rastreamento dos Correios, CEP, Certidões (matrícula CNJ), Código Imobiliário Brasileiro (CIB/SINTER) e Boleto Bancário (linha digitável e código de barras).
 
-Validation-BR também permite criação de números fake para facilitar o desenvolvimento e testes, além de aplicar máscaras e calcular somente os dígitos verificadores.
+Validation-BR também permite criação de números fake para facilitar o desenvolvimento e testes, além de aplicar máscaras, ocultar dados sensíveis (`.redact()`) e calcular somente os dígitos verificadores.
 
-O pacote é distribuído com build duplo, compatível tanto com `require` (CommonJS) quanto com `import` (ES Modules).
+O pacote é distribuído com build duplo, compatível tanto com `require` (CommonJS) quanto com `import` (ES Modules), e conta com suporte nativo ao [Standard Schema (v1)](#suporte-ao-standard-schema-v1) sem dependências de runtime.
+
+## Índice
+
+- [Instalação](#instalação)
+- [Migração da 1.x para a 2.0 (Breaking Changes)](#breaking-changes-migrando-da-1x-para-a-20)
+- [Importação (direta e submódulos)](#importação)
+- [Tabela de Conteúdo (todos os documentos)](#tabela-de-conteúdo)
+  - [Funções de Validação (`isX`)](#funções-de-validação-atalho-isx-exportado-em-validation-br)
+  - [Funções auxiliares (suporte ao Pix)](#funções-auxiliares-dão-suporte-à-validação-de-chave-pix)
+- [Suporte ao Standard Schema (v1)](#suporte-ao-standard-schema-v1)
+- [Usando em outras bibliotecas de validação (Exemplos)](#usando-em-outras-bibliotecas-de-validação)
+- [Testes](#testes) e [Github Actions](#github-actions)
+- [Changelog](#changelog) e [Referências](#referências)
 
 # Instalação
 
@@ -164,7 +177,7 @@ O mesmo padrão (`new CPF(value)`, `.mask()`, `CPF.fake()`, `CPF.checksum()`) se
 - [isPhone](#isphone-value) - Validação de telefone brasileiro
 - [isUUID](#isuuid-value) - Validação de UUID
 
-### Suporte ao Standard Schema (v1)
+## Suporte ao Standard Schema (v1)
 
 A `validation-br` implementa a especificação [Standard Schema v1](https://standardschema.dev/) através do subpath `validation-br/standard-schema` (mantendo zero dependências de runtime), permitindo passar os schemas diretamente para ferramentas compatíveis como TanStack Form, TanStack Router, VeeValidate, React Hook Form (`standardSchemaResolver`), Hono, tRPC e outras — sem precisar de *adapters*.
 
@@ -190,7 +203,7 @@ const form = useForm({
 
 Para ver todas as opções (`output: 'value' | 'masked' | 'object'`, mensagens customizadas, `createSchema` e a lista completa dos 21 schemas), consulte a [documentação completa no site](https://validation-br.js.org/v2/standard-schema/) ou o [README interno de Standard Schema](src/standard-schema/readme.md).
 
-### Usando em outras bibliotecas de validação
+## Usando em outras bibliotecas de validação
 
 Validation-BR pode ser utilizado em conjunto com quaisquer bibliotecas de validação que permitam estender seus métodos — basta reaproveitar uma função `isX` do validation-br como regra customizada.
 
