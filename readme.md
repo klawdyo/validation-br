@@ -164,6 +164,32 @@ O mesmo padrão (`new CPF(value)`, `.mask()`, `CPF.fake()`, `CPF.checksum()`) se
 - [isPhone](#isphone-value) - Validação de telefone brasileiro
 - [isUUID](#isuuid-value) - Validação de UUID
 
+### Suporte ao Standard Schema (v1)
+
+A `validation-br` implementa a especificação [Standard Schema v1](https://standardschema.dev/) através do subpath `validation-br/standard-schema` (mantendo zero dependências de runtime), permitindo passar os schemas diretamente para ferramentas compatíveis como TanStack Form, TanStack Router, VeeValidate, React Hook Form (`standardSchemaResolver`), Hono, tRPC e outras — sem precisar de *adapters*.
+
+```tsx
+import { useForm } from '@tanstack/react-form'
+import { cpfSchema, cnpjSchema } from 'validation-br/standard-schema'
+
+// Inicializa o formulário com os valores padrão dos campos
+const form = useForm({
+  defaultValues: { cpf: '', cnpj: '' },
+})
+
+// Passa os schemas diretamente para os validators, sem precisar de adapter
+<form.Field
+  name="cpf"
+  validators={{ onChange: cpfSchema() }} // Usa a mensagem padrão da ValidationBRError
+/>
+<form.Field
+  name="cnpj"
+  validators={{ onChange: cnpjSchema({ message: 'CNPJ inválido' }) }} // Sobrescreve a mensagem de erro
+/>
+```
+
+Para ver todas as opções (`output: 'value' | 'masked' | 'object'`, mensagens customizadas, `createSchema` e a lista completa dos 21 schemas), consulte a [documentação completa no site](https://validation-br.js.org/v2/standard-schema/) ou o [README interno de Standard Schema](src/standard-schema/readme.md).
+
 ### Usando em outras bibliotecas de validação
 
 Validation-BR pode ser utilizado em conjunto com quaisquer bibliotecas de validação que permitam estender seus métodos — basta reaproveitar uma função `isX` do validation-br como regra customizada.
