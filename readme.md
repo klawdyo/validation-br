@@ -170,9 +170,20 @@ Validation-BR pode ser utilizado em conjunto com quaisquer bibliotecas de valida
 
 A pasta [examples](examples) traz um projeto funcional para cada biblioteca abaixo, validando um CPF de ponta a ponta:
 
+- [Zod](examples/zod) - Validador de schemas líder no ecossistema TypeScript com inferência estática de tipos
+- [Valibot](examples/valibot) - Alternativa modular e ultraleve ao Zod focada em bundle size
+- [ArkType](examples/arktype) - Validador de runtime com sintaxe inspirada na tipagem nativa do TypeScript
+- [TypeBox](examples/typebox) - JSON Schema compatível com OpenAPI e inferência de tipos (Fastify, ElysiaJS)
+- [AJV](examples/ajv) - Validador de JSON Schema de alta performance para Node.js
+- [Superstruct](examples/superstruct) - Validação declarativa em runtime com suporte a coerção
+- [Effect Schema](examples/effect-schema) - Validação e parseamento bidirecional para arquiteturas funcionais em TypeScript
+- [VineJS](examples/vinejs) - Biblioteca oficial de validação do AdonisJS v6 (sucessora do Indicative)
+- [TanStack Form](examples/tanstack-form) - Gerenciador de formulários headless para React, Vue, Solid e Angular
+- [Vest](examples/vest) - Validação declarativa inspirada em testes unitários, popular em React e agnóstica de framework
+- [VeeValidate](examples/vee-validate) - Validação de formulários no Vue.js
 - [Vuelidate](examples/vuelidate) - Usado para validação de estado no Vue.js
 - [Class-Validator](examples/class-validator) - Usado em Nest, TypeORM e mais uma infinidade de frameworks
-- [Indicative](examples/indicative) - Biblioteca padrão de validação usada no Adonis
+- [Indicative](examples/indicative) - Biblioteca padrão de validação usada no Adonis (versões legadas)
 - [Joi](examples/joi) - Validador de esquemas usado em aplicações Node, React, Vue etc.
 - [Yup](examples/yup) - Usado para validar estado em aplicações React
 
