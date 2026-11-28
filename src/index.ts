@@ -12,7 +12,7 @@ import { JudicialProcess } from './judicial-process';
 import { PostalTrackCode } from './postal-track-code';
 import { TituloEleitor } from './tituloEleitor';
 import { UUID } from './uuid';
-import { Email } from './email';
+import { isEmail } from './email';
 import { Boleto } from './boleto';
 import { CAEPF } from './caepf';
 import { CEP } from './cep';
@@ -45,7 +45,7 @@ export function isPixCopyPaste(value: string) { return validate(() => new PixCop
 export function isPostalTrackCode(value: string) { return validate(() => new PostalTrackCode(value)) }
 export function isRenavam(value: string) { return validate(() => new Renavam(value)) }
 export function isTituloEleitor(value: string) { return validate(() => new TituloEleitor(value)) }
-export function isEmail(value: string) { return validate(() => new Email(value)) }
+export { isEmail };
 export function isUUID(value: string) { return validate(() => new UUID(value)) }
 export function isBoleto(value: string) { return validate(() => new Boleto(value)) }
 export function isCAEPF(value: string) { return validate(() => new CAEPF(value)) }
