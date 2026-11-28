@@ -18,6 +18,7 @@ import {
   isCertidao,
   isCBISinter,
   isUF,
+  isEmail,
 } from '../src'
 import { Boleto } from '../src/boleto'
 import { CAEPF } from '../src/caepf'
@@ -153,5 +154,11 @@ describe('ValidateBR', () => {
   test('Deve importar isUF', () => {
     expect(isUF).toBeDefined()
     expect(isUF('RN')).toBeTruthy()
+  })
+
+  test('Deve importar isEmail', () => {
+    expect(isEmail).toBeDefined()
+    expect(isEmail('klawdyo@gmail.com')).toBeTruthy()
+    expect(isEmail('a@__+..+')).toBeFalsy()
   })
 })
