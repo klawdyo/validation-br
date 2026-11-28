@@ -97,4 +97,12 @@ describe('TituloEleitor', () => {
       expect(titulo.value).toHaveLength(12);
     });
   });
+
+  describe('redact', () => {
+    test('Deve ocultar os 8 primeiros dígitos mantendo UF e DVs', () => {
+      expect(new TituloEleitor('7436.5064.1660').redact()).toBe(
+        '****.****.1660'
+      );
+    });
+  });
 });

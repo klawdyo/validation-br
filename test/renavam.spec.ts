@@ -85,4 +85,9 @@ describe('Renavam', () => {
     });
   });
 
+  describe('redact', () => {
+    test('Deve ocultar os 6 primeiros dígitos e o DV do RENAVAM', () => {
+      expect(new Renavam('8049968837-4').redact()).toBe('******8837-*');
+    });
+  });
 });

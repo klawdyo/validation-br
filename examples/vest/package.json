@@ -1,0 +1,15 @@
+{
+  "name": "validation-br-example-vest",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx index.ts"
+  },
+  "dependencies": {
+    "validation-br": "file:../..",
+    "vest": "^5.4.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2"
+  }
+}

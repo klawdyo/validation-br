@@ -47,6 +47,11 @@ export abstract class Base {
     return new Mask(this._value).apply(this._mask);
   }
 
+  /**
+   * Deve devolver o valor parcialmente ocultado para exibição segura (LGPD / privacidade)
+   */
+  abstract redact(): string;
+
   //
   //
   // STATIC

@@ -1,7 +1,7 @@
 {
   "name": "validation-br",
   "description": "Brazilian personal documents validation - cpf, cnpj, titulo, pis/pasep, cnh, renavam, processos judiciais, protocolo federal, código de rastreamento dos correios",
-  "version": "2.0.1",
+  "version": "2.2.0",
   "author": "Cláudio Medeiros <klawdyo@gmail.com>",
   "license": "MIT",
   "sideEffects": false,
@@ -18,6 +18,12 @@
       "import": "./dist/esm/index.js",
       "require": "./dist/cjs/index.js",
       "default": "./dist/cjs/index.js"
+    },
+    "./standard-schema": {
+      "types": "./dist/cjs/standard-schema/index.d.ts",
+      "import": "./dist/esm/standard-schema/index.js",
+      "require": "./dist/cjs/standard-schema/index.js",
+      "default": "./dist/cjs/standard-schema/index.js"
     },
     "./*": {
       "types": "./dist/cjs/*.d.ts",
@@ -48,6 +54,7 @@
       "pix-key": ["dist/cjs/pix-key.d.ts"],
       "postal-track-code": ["dist/cjs/postal-track-code.d.ts"],
       "renavam": ["dist/cjs/renavam.d.ts"],
+      "standard-schema": ["dist/cjs/standard-schema/index.d.ts"],
       "tituloEleitor": ["dist/cjs/tituloEleitor.d.ts"],
       "uf": ["dist/cjs/uf.d.ts"],
       "uuid": ["dist/cjs/uuid.d.ts"]
@@ -72,6 +79,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@standard-schema/spec": "^1.1.0",
     "@types/node": "^22.20.2",
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^10.10.0",

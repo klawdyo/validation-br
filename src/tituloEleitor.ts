@@ -115,6 +115,15 @@ export class TituloEleitor extends Base {
   //
 
   /**
+   * Oculta os 8 primeiros dígitos (número sequencial do eleitor),
+   * mantendo o bloco final (código da UF + 2 dígitos verificadores).
+   * Ex.: `****.****.1660`
+   */
+  redact(): string {
+    return `****.****.${this._value.slice(8, 12)}`;
+  }
+
+  /**
    * fake()
    * Gera um número válido
    *

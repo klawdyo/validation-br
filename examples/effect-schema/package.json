@@ -1,0 +1,15 @@
+{
+  "name": "validation-br-example-effect-schema",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx index.ts"
+  },
+  "dependencies": {
+    "effect": "^3.12.0",
+    "validation-br": "file:../.."
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2"
+  }
+}

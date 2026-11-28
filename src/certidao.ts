@@ -128,6 +128,15 @@ export class Certidao extends Base {
     }
 
     /**
+     * Oculta cartório, acervo, serviço, tipo, livro, folha, termo e DVs,
+     * mantendo apenas o ano do registro da certidão.
+     * Ex.: `****** ** ** 2010 * ***** *** ******* **`
+     */
+    redact(): string {
+        return `****** ** ** ${this._value.slice(10, 14)} * ***** *** ******* **`;
+    }
+
+    /**
      * Calcula o DV para uma sequência de 30 dígitos
      * Algoritmo Módulo 97:
      */

@@ -86,5 +86,10 @@ describe('CNH', () => {
     });
   });
 
-
+  describe('redact', () => {
+    test('Deve ocultar os 6 primeiros dígitos e os DVs da CNH', () => {
+      expect(new CNH('14490435923').redact()).toBe('******359-**');
+      expect(new CNH('621049358-60').redact()).toBe('******358-**');
+    });
+  });
 });

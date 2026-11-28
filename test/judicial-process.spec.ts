@@ -185,4 +185,12 @@ describe('JudicialProcess', () => {
       expect(fake <= '99').toBeTruthy();
     });
   })
+
+  describe('redact', () => {
+    test('Deve ocultar o número sequencial e os DVs mantendo ano, justiça, tribunal e origem', () => {
+      expect(new JudicialProcess('08002732820164058400').redact()).toBe(
+        '*******-**.2016.4.05.8400'
+      );
+    });
+  });
 });

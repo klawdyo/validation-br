@@ -90,6 +90,15 @@ export class CBISinter extends Base {
   }
 
   /**
+   * Oculta os 3 caracteres centrais da base e o dígito verificador,
+   * mantendo os 2 primeiros e os 2 últimos caracteres da base.
+   * Ex.: `A3***4F-*`
+   */
+  redact(): string {
+    return `${this._value.slice(0, 2)}***${this._value.slice(5, 7)}-*`;
+  }
+
+  /**
    *
    * checksum()
    * Calcula o dígito verificador de um número SEM o dígito incluído

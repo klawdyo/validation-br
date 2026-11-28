@@ -145,7 +145,12 @@ describe('CNPJ', () => {
     });
   });
 
-
+  describe('redact', () => {
+    test('Deve ocultar os 5 primeiros dígitos e os DVs do CNPJ mantendo fim da raiz e filial', () => {
+      expect(new CNPJ('11.222.333/0001-81').redact()).toBe('**.***.333/0001-**');
+      expect(new CNPJ('32432147000147').redact()).toBe('**.***.147/0001-**');
+    });
+  });
 });
 
 

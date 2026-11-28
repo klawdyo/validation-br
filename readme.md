@@ -164,15 +164,52 @@ O mesmo padrão (`new CPF(value)`, `.mask()`, `CPF.fake()`, `CPF.checksum()`) se
 - [isPhone](#isphone-value) - Validação de telefone brasileiro
 - [isUUID](#isuuid-value) - Validação de UUID
 
+### Suporte ao Standard Schema (v1)
+
+A `validation-br` implementa a especificação [Standard Schema v1](https://standardschema.dev/) através do subpath `validation-br/standard-schema` (mantendo zero dependências de runtime), permitindo passar os schemas diretamente para ferramentas compatíveis como TanStack Form, TanStack Router, VeeValidate, React Hook Form (`standardSchemaResolver`), Hono, tRPC e outras — sem precisar de *adapters*.
+
+```tsx
+import { useForm } from '@tanstack/react-form'
+import { cpfSchema, cnpjSchema } from 'validation-br/standard-schema'
+
+// Inicializa o formulário com os valores padrão dos campos
+const form = useForm({
+  defaultValues: { cpf: '', cnpj: '' },
+})
+
+// Passa os schemas diretamente para os validators, sem precisar de adapter
+<form.Field
+  name="cpf"
+  validators={{ onChange: cpfSchema() }} // Usa a mensagem padrão da ValidationBRError
+/>
+<form.Field
+  name="cnpj"
+  validators={{ onChange: cnpjSchema({ message: 'CNPJ inválido' }) }} // Sobrescreve a mensagem de erro
+/>
+```
+
+Para ver todas as opções (`output: 'value' | 'masked' | 'object'`, mensagens customizadas, `createSchema` e a lista completa dos 21 schemas), consulte a [documentação completa no site](https://validation-br.js.org/v2/standard-schema/) ou o [README interno de Standard Schema](src/standard-schema/readme.md).
+
 ### Usando em outras bibliotecas de validação
 
 Validation-BR pode ser utilizado em conjunto com quaisquer bibliotecas de validação que permitam estender seus métodos — basta reaproveitar uma função `isX` do validation-br como regra customizada.
 
 A pasta [examples](examples) traz um projeto funcional para cada biblioteca abaixo, validando um CPF de ponta a ponta:
 
+- [Zod](examples/zod) - Validador de schemas líder no ecossistema TypeScript com inferência estática de tipos
+- [Valibot](examples/valibot) - Alternativa modular e ultraleve ao Zod focada em bundle size
+- [ArkType](examples/arktype) - Validador de runtime com sintaxe inspirada na tipagem nativa do TypeScript
+- [TypeBox](examples/typebox) - JSON Schema compatível com OpenAPI e inferência de tipos (Fastify, ElysiaJS)
+- [AJV](examples/ajv) - Validador de JSON Schema de alta performance para Node.js
+- [Superstruct](examples/superstruct) - Validação declarativa em runtime com suporte a coerção
+- [Effect Schema](examples/effect-schema) - Validação e parseamento bidirecional para arquiteturas funcionais em TypeScript
+- [VineJS](examples/vinejs) - Biblioteca oficial de validação do AdonisJS v6 (sucessora do Indicative)
+- [TanStack Form](examples/tanstack-form) - Gerenciador de formulários headless para React, Vue, Solid e Angular
+- [Vest](examples/vest) - Validação declarativa inspirada em testes unitários, popular em React e agnóstica de framework
+- [VeeValidate](examples/vee-validate) - Validação de formulários no Vue.js
 - [Vuelidate](examples/vuelidate) - Usado para validação de estado no Vue.js
 - [Class-Validator](examples/class-validator) - Usado em Nest, TypeORM e mais uma infinidade de frameworks
-- [Indicative](examples/indicative) - Biblioteca padrão de validação usada no Adonis
+- [Indicative](examples/indicative) - Biblioteca padrão de validação usada no Adonis (versões legadas)
 - [Joi](examples/joi) - Validador de esquemas usado em aplicações Node, React, Vue etc.
 - [Yup](examples/yup) - Usado para validar estado em aplicações React
 

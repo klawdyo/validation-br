@@ -175,4 +175,12 @@ describe('Email', () => {
       }
     );
   });
+
+  describe('redact', () => {
+    test('Deve ocultar parte do usuário mantendo o domínio', () => {
+      expect(new Email('klawdyo@gmail.com').redact()).toBe('kl***o@gmail.com');
+      expect(new Email('a@b.co').redact()).toBe('a***@b.co');
+      expect(new Email('ab@b.co').redact()).toBe('a***@b.co');
+    });
+  });
 });

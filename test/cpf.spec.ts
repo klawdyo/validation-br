@@ -85,4 +85,11 @@ describe('CPF', () => {
       expect(cpf.value).toHaveLength(11)
     });
   });
+
+  describe('redact', () => {
+    test('Deve ocultar os 3 primeiros dígitos e os 2 DVs do CPF (padrão LGPD)', () => {
+      expect(new CPF('133.782.710-00').redact()).toBe('***.782.710-**');
+      expect(new CPF('74172316085').redact()).toBe('***.723.160-**');
+    });
+  });
 });

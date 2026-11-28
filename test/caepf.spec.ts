@@ -88,4 +88,12 @@ describe('CAEPF', () => {
       expect(caepf.value).toHaveLength(14)
     });
   });
+
+  describe('redact', () => {
+    test('Deve ocultar início, sequencial e DVs do CAEPF mantendo os 6 dígitos centrais', () => {
+      const caepf = new CAEPF('411.422.600/001-01');
+
+      expect(caepf.redact()).toBe('***.422.600/***-**');
+    });
+  });
 });

@@ -117,6 +117,15 @@ export class CPF extends Base {
   //
 
   /**
+   * Oculta os 3 primeiros dígitos e os 2 dígitos verificadores (padrão Bacen / CGU),
+   * mantendo os 6 dígitos centrais.
+   * Ex.: `***.782.710-**`
+   */
+  redact(): string {
+    return `***.${this._value.slice(3, 6)}.${this._value.slice(6, 9)}-**`;
+  }
+
+  /**
    * fake()
    * Gera um número válido
    *

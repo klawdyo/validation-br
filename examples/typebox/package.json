@@ -1,0 +1,15 @@
+{
+  "name": "validation-br-example-typebox",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx index.ts"
+  },
+  "dependencies": {
+    "@sinclair/typebox": "^0.34.0",
+    "validation-br": "file:../.."
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2"
+  }
+}

@@ -87,4 +87,12 @@ describe('PostalTrackCode', () => {
       }
     );
   });
+
+  describe('redact', () => {
+    test('Deve ocultar os 6 primeiros dígitos mantendo prefixo, 3 últimos dígitos e país', () => {
+      expect(new PostalTrackCode('PN718252423BR').redact()).toBe(
+        'PN******423BR'
+      );
+    });
+  });
 });

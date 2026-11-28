@@ -110,6 +110,15 @@ export class PostalTrackCode extends Base {
   //
 
   /**
+   * Oculta os 6 primeiros dígitos da numeração sequencial,
+   * mantendo o tipo do objeto (2 letras iniciais), os 3 últimos dígitos e o código do país.
+   * Ex.: `PN******423BR`
+   */
+  redact(): string {
+    return `${this._value.slice(0, 2)}******${this._value.slice(8, 11)}${this._value.slice(11, 13)}`;
+  }
+
+  /**
    * fake()
    * Gera um número válido
    *

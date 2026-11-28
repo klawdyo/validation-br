@@ -66,4 +66,12 @@ describe('CBISinter', () => {
       expect(() => new CBISinter(fake.value)).not.toThrow();
     });
   });
+
+  describe('redact', () => {
+    test('Deve ocultar os 3 caracteres centrais e o DV do CIB', () => {
+      const cib = new CBISinter('A3N8Z4F-Y');
+
+      expect(cib.redact()).toBe('A3***4F-*');
+    });
+  });
 });

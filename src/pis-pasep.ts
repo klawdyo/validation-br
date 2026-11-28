@@ -95,6 +95,15 @@ export class PIS extends Base {
   //
 
   /**
+   * Oculta os 6 primeiros dígitos e o dígito verificador do PIS/PASEP,
+   * mantendo os 4 dígitos finais antes do traço.
+   * Ex.: `***.***49.96-*`
+   */
+  redact(): string {
+    return `***.***${this._value.slice(6, 8)}.${this._value.slice(8, 10)}-*`;
+  }
+
+  /**
    * fake()
    * Gera um número válido
    *

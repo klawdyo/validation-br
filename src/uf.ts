@@ -100,6 +100,14 @@ export class UF extends Base {
     return this.name;
   }
 
+  /**
+   * Oculta integralmente a sigla de 2 caracteres da UF.
+   * Ex.: `**`
+   */
+  redact(): string {
+    return '**';
+  }
+
   //
   //
   //

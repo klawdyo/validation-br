@@ -127,4 +127,16 @@ describe('Phone', () => {
       expect(phone.value).toHaveLength(cleared.length)
     });
   });
+
+  describe('redact', () => {
+    test('Deve ocultar 6 dígitos do celular mantendo DDI, DDD, 9 e últimos 2 dígitos', () => {
+      expect(new Phone('+55 (84) 9 9987-3456').redact()).toBe(
+        '+55 84 9****-**56'
+      );
+    });
+
+    test('Deve ocultar 6 dígitos do telefone fixo mantendo DDI, DDD e últimos 2 dígitos', () => {
+      expect(new Phone('+558433311454').redact()).toBe('+55 84 ****-**54');
+    });
+  });
 });

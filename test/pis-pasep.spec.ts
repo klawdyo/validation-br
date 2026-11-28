@@ -89,4 +89,10 @@ describe('PIS', () => {
       expect(pis.value).toHaveLength(11);
     });
   });
+
+  describe('redact', () => {
+    test('Deve ocultar os 6 primeiros dígitos e o DV do PIS/PASEP', () => {
+      expect(new PIS('268.27649.96-0').redact()).toBe('***.***49.96-*');
+    });
+  });
 });

@@ -31,6 +31,14 @@ export class CarPlate extends Base {
     return /^[A-Z]{3}-?[0-9][A-Z0-9][0-9]{2}$/i.test(this._value)
   }
 
+  /**
+   * Oculta os 2 caracteres centrais da placa, mantendo as 3 letras iniciais e os 2 últimos dígitos.
+   * Ex.: `AAA-**34`
+   */
+  redact(): string {
+    return `${this._value.slice(0, 3)}-**${this._value.slice(5, 7)}`;
+  }
+
   // 
   // 
   // PROTECTED

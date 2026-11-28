@@ -132,6 +132,15 @@ export class CEP extends Base {
   }
 
   /**
+   * Oculta a identificação de logradouro, mantendo apenas os 2 primeiros dígitos
+   * correspondentes à região/sub-região postal.
+   * Ex.: `59***-***`
+   */
+  redact(): string {
+    return `${this._value.slice(0, 2)}***-***`;
+  }
+
+  /**
    * checksum()
    * Not implemented
    */

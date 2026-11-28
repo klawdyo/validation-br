@@ -118,6 +118,13 @@ export class NUP17 extends Base {
   //
   //
 
+  // Oculta o número sequencial e os 2 dígitos verificadores do protocolo,
+  // mantendo o código do órgão protocolizador e o ano.
+  // Ex.: `23037.******/2021-**`
+  redact(): string {
+    return `${this._value.slice(0, 5)}.******/${this._value.slice(11, 15)}-**`;
+  }
+
   /**
    * 
    * fake()

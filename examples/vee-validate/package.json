@@ -1,0 +1,16 @@
+{
+  "name": "validation-br-example-vee-validate",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx index.ts"
+  },
+  "dependencies": {
+    "validation-br": "file:../..",
+    "vee-validate": "^4.15.0",
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2"
+  }
+}
