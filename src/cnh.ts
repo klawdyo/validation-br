@@ -28,7 +28,7 @@
  *  - O somatório encontrado é dividido por 11. O DV1 é 11 subtraído do resto da divisão. Se o
  *    resto for 10, o DV1 é 0.
  *
- * 2.1) 294 / 11 tem resto igual a 8. 11-7 = 3
+ * 2.1) 294 / 11 tem resto igual a 8. 11-8 = 3
  *      DV1 = 3
  *
  * 3) Cálculo do segundo DV
@@ -54,97 +54,97 @@
  * @returns {Boolean}
  */
 
-import ValidationBRError from './_exceptions/ValidationBRError';
-import { sumElementsByMultipliers, sumToDV, clearValue, applyMask, fakeNumber } from './utils';
+import {
+  EmptyValueException,
+  InvalidChecksumException,
+  InvalidFormatException,
+} from './_exceptions/ValidationBRError';
+import { Random } from './_helpers/random';
+import { Base } from './base';
+import {
+  sumElementsByMultipliers,
+  sumToDV,
+  clearValue,
+} from './_helpers/utils';
 
-/**
- * Calcula o Dígito Verificador de um RENAVAM informado
- *
- * @returns String Número fake de um cnh válido
- */
-export const dv = (value: string | number): string => {
-  const cnh = clearValue(value, 9, {
-    trimAtRight: true,
-    rejectEmpty: true,
-  });
+export class CNH extends Base {
+  protected _mask = '000000000-00';
 
-  const sum1 = sumElementsByMultipliers(cnh.substring(0, 9), [2, 3, 4, 5, 6, 7, 8, 9, 10]);
-  const dv1 = sumToDV(sum1);
+  constructor(value: string) {
+    super(value);
+    this.normalize();
 
-  const sum2 = sumElementsByMultipliers(cnh.substring(0, 9) + dv1, [3, 4, 5, 6, 7, 8, 9, 10, 11, 2]);
-  const dv2 = sumToDV(sum2);
-
-  return `${dv1}${dv2}`;
-};
-
-/**
- * validateOrFail()
- * Valida se um número é válido e
- * retorna uma exceção se não estiver
- *
- * @param {String|Number} value Número a ser validado
- * @returns {Boolean}
- */
-export const validateOrFail = (value: string | number): boolean => {
-  const cnh = normalize(value);
-
-  if (dv(cnh) !== cnh.substring(9, 11)) {
-    throw ValidationBRError.INVALID_DV;
+    if (!this.validate()) {
+      throw new InvalidChecksumException();
+    }
   }
 
-  return true;
-};
+  //
+  //
+  //
+  //
+  //
+  //
 
-/**
- * validate()
- * Valida se um número é válido
- *
- * @param {String|Number} value Número a ser validado
- * @returns {Boolean}
- */
-export const validate = (value: string | number): boolean => {
-  try {
-    return validateOrFail(value);
-  } catch (error) {
-    return false;
+  protected normalize(): void {
+    this._value = this._value.replace(/[.-]/g, '');
   }
-};
 
-/**
- * Aplica uma máscara a uma string
- *
- * @returns String string com a máscara aplicada
- */
-export const mask = (value: string | number): string => applyMask(value, '000000000-00');
+  /**
+   * validate()
+   * Valida se um número é válido e
+   * retorna uma exceção se não estiver
+   */
+  protected validate(): boolean {
+    const cnh = clearValue(this._value, 11, {
+      rejectEmpty: true,
+      rejectIfLonger: true,
+      rejectIfShorter: true,
+      rejectEqualSequence: true,
+    });
 
-/**
- * Cria um número fake
- *
- * @returns String Número fake porém válido
- */
-export const fake = (withMask: boolean = false): string => {
-  const value = fakeNumber(9, true);
+    return CNH.checksum(cnh.substring(0, 9)) === cnh.substring(9, 11);
+  }
 
-  const cnh = `${value}${dv(value)}`;
+  //
+  //
+  //
+  //
+  //
+  //
 
-  if (withMask) return mask(cnh);
+  /**
+   *
+   * checksum()
+   * Calcula o dígito verificador de um número SEM o dígito incluído
+   *
+   */
+  static checksum(value: string): string {
+    if (!value) throw new EmptyValueException();
+    if (!/^\d{9}$/.test(value)) throw new InvalidFormatException();
 
-  return cnh;
-};
+    const sum1 = sumElementsByMultipliers(
+      value.substring(0, 9),
+      [2, 3, 4, 5, 6, 7, 8, 9, 10]
+    );
+    const dv1 = sumToDV(sum1);
 
-/**
- * Retorna String sem máscara
- * 
- * @param {String|Number} value Valor a remover máscara
- * @returns {String}
- */
-export const normalize = (value: string | number): string => {
-  return clearValue(value, 11, {
-    fillZerosAtLeft: true,
-    rejectEmpty: true,
-    rejectHigherLength: true,
-    rejectEqualSequence: true,
-  });
-};
+    const sum2 = sumElementsByMultipliers(
+      value.substring(0, 9) + dv1,
+      [3, 4, 5, 6, 7, 8, 9, 10, 11, 2]
+    );
+    const dv2 = sumToDV(sum2);
 
-export default validate;
+    return `${dv1}${dv2}`;
+  }
+
+  /**
+   *
+   * Cria uma instância com um número válido aleatório
+   *
+   */
+  static fake(): CNH {
+    const base = Random.number(9, true);
+    return new CNH(`${base}${CNH.checksum(base)}`);
+  }
+}

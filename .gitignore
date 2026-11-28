@@ -20,5 +20,5 @@ coverage
 
 docs/*
 
-output
-output-esm
+# Documento de modelo
+____modelo*.ts

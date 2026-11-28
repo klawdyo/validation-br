@@ -1,34 +1,56 @@
-import { validate as cnh } from './cnh';
-import { validate as cnpj } from './cnpj';
-import { validate as cpf } from './cpf';
-import { validate as judicialProcess } from './judicialProcess';
-import { validate as nup17 } from './nup17';
-import { validate as phone } from './phone';
-import { validate as pisPasep } from './pisPasep';
-import { validate as postalCode } from './postalCode';
-import { validate as renavam } from './renavam';
-import { validate as tituloEleitor } from './tituloEleitor';
+import { CNH, } from './cnh';
+import { CNPJ } from './cnpj';
+import { CPF, } from './cpf';
+import { NUP17 } from './nup17';
+import { PIS } from './pis-pasep';
+import { Renavam } from './renavam';
+import { CarPlate } from './carplate';
+import { Phone } from './phone';
+import { PixKey, PixKeys } from './pix-key';
+import { PixCopyPaste } from './pix-copy-paste';
+import { JudicialProcess } from './judicial-process';
+import { PostalTrackCode } from './postal-track-code';
+import { TituloEleitor } from './tituloEleitor';
+import { UUID } from './uuid';
+import { isEmail } from './email';
+import { Boleto } from './boleto';
+import { CAEPF } from './caepf';
+import { CEP } from './cep';
+import { Certidao, CertidaoTipoLivro, CertidaoServico } from './certidao';
+import { CBISinter } from './cbi_sinter';
+import { UF } from './uf';
 
-export const isCNH = (value: string | number): boolean => cnh(value);
-export const isCNPJ = (value: string | number): boolean => cnpj(value);
-export const isCPF = (value: string | number): boolean => cpf(value);
-export const isJudicialProcess = (value: string): boolean => judicialProcess(value);
-export const isPhone = (value: string | number): boolean => phone(value);
-export const isPIS = (value: string): boolean => pisPasep(value);
-export const isPostalCode = (value: string): boolean => postalCode(value);
-export const isRenavam = (value: string): boolean => renavam(value);
-export const isTituloEleitor = (value: string | number): boolean => tituloEleitor(value);
-export const isNUP17 = (value: string): boolean => nup17(value);
+export { PixKeys, CertidaoTipoLivro, CertidaoServico };
 
-export default {
-  isCNH,
-  isCNPJ,
-  isCPF,
-  isJudicialProcess,
-  isPhone,
-  isPIS,
-  isPostalCode,
-  isRenavam,
-  isTituloEleitor,
-  isNUP17,
-};
+
+function validate(fn: () => void) {
+  try {
+    fn()
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function isCNH(value: string) { return validate(() => new CNH(value)) }
+export function isCNPJ(value: string) { return validate(() => new CNPJ(value)) }
+export function isCPF(value: string) { return validate(() => new CPF(value)) }
+export function isCarPlate(value: string) { return validate(() => new CarPlate(value)) }
+export function isJudicialProcess(value: string) { return validate(() => new JudicialProcess(value)) }
+export function isNUP17(value: string) { return validate(() => new NUP17(value)) }
+export function isPhone(value: string) { return validate(() => new Phone(value)) }
+export function isPIS(value: string) { return validate(() => new PIS(value)) }
+export function isPixKey(value: string) { return validate(() => new PixKey(value)) }
+export function isPixCopyPaste(value: string) { return validate(() => new PixCopyPaste(value)) }
+export function isPostalTrackCode(value: string) { return validate(() => new PostalTrackCode(value)) }
+export function isRenavam(value: string) { return validate(() => new Renavam(value)) }
+export function isTituloEleitor(value: string) { return validate(() => new TituloEleitor(value)) }
+export { isEmail };
+export function isUUID(value: string) { return validate(() => new UUID(value)) }
+export function isBoleto(value: string) { return validate(() => new Boleto(value)) }
+export function isCAEPF(value: string) { return validate(() => new CAEPF(value)) }
+export function isCEP(value: string) { return validate(() => new CEP(value)) }
+export function isCertidao(value: string) { return validate(() => new Certidao(value)) }
+export function isCBISinter(value: string) { return validate(() => new CBISinter(value)) }
+export function isUF(value: string) { return validate(() => new UF(value)) }
+

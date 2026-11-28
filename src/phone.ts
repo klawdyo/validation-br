@@ -1,140 +1,202 @@
 /**
- * isPhone()
- * Calcula se um número de telefone brasileiro, fixo ou celular, é válido.
- *
- * @doc
- * - O número pode ser informado com ou sem DDD e com ou sem máscara.
- *
- * - Após a retirada dos caracteres não-numéricos, o número deve possuir entre 8 e
- *   11 dígitos.
- *
- * - Quando informado com DDD (10 ou 11 dígitos), os dois primeiros dígitos formam o
- *   DDD e não podem conter o algarismo 0.
- *
- * - O número local possui 8 dígitos para telefones fixos e 9 dígitos para celulares.
- *
- * - Telefone fixo: o primeiro dígito do número local deve estar entre 2 e 8.
- *
- * - Celular: o primeiro dígito do número local deve ser 9.
- *
- * 1) Partes do número
- *  ______ _____________________
- * | DDD  | Número              |
- * | 1 1    9  8  7  6  5  4  3  2  1 |
- * |______|_____________________|
+ * Valida telefone brasileiro.
  *
  *
- * @param {String|Number} value Número de telefone
- * @returns {Boolean}
- */
-
-import ValidationBRError from './_exceptions/ValidationBRError';
-import { checkRepeatedSequence, fakeNumber, applyMask } from './utils';
-
-/**
+ * @example
+ *
+ * // Com classes
+ *
+ * new Phone('+55 (84) 9 9966-2587').validate()
+ * // -> true
+ *
+ * new Phone('84 9 9966 2587').validate()
+ * // -> true
+ *
+ * new Phone('8440043214').validate()
+ * // -> true
+ *
+ * new Phone('(21) 2345-6789').validate()
+ * // -> true (fixos iniciam de 2 a 6)
+ *
+ * new Phone('(11) 7555-1234').validate()
+ * // -> throws error (fixo iniciado em 7 é reserva técnica)
+ *
+ * new Phone('(23) 4004-3214').validate()
+ * // -> throws error (DDD 23 não existe)
+ *
+ * new Phone('(13) 6 6321-875').validate()
+ * // -> throws error
+ *
+ * new Phone('(79) 3333698').validate()
+ * // -> throws error
+ *
+ * Phone.fake()
+ * // -> 84987654321
+ *
+ * new Phone('(84) 555 178').mask()
+ * //
+ *
+ * // Métodos estáticos
+ * validate('84999963214')
+ * validate('84999963214')
+ * mask('84999963214')
  * fake()
- * Gera um número válido
- *
- * @param {Boolean} withMask Define se o número deve ser gerado com máscara
- * @returns {String}
  */
-export const fake = (withMask = false): string => {
-  const ddd = `${1 + Math.floor(Math.random() * 9)}${1 + Math.floor(Math.random() * 9)}`;
-  const phone = `${ddd}9${fakeNumber(8, true)}`;
 
-  if (withMask) return mask(phone);
+import ValidationBRError, {
+  InvalidFormatException,
+  NoChecksumException,
+} from './_exceptions/ValidationBRError';
+import { Random } from './_helpers/random';
+import { Base } from './base';
 
-  return phone;
+type FakeSettings = {
+  isMobile: boolean;
+  isLandline: boolean;
+  ddd: string;
 };
 
-/**
- * validateOrFail()
- * Valida se um número é válido e
- * retorna uma exceção se não estiver
- *
- * @param {String} value Número a ser validado
- * @returns {Boolean}
- */
-export const validateOrFail = (value: string | number): boolean => {
-  const phone = String(value).replace(/[^0-9]/g, '');
+type MaskSettings = {
+  withCountry: boolean;
+};
 
-  if (!phone) throw ValidationBRError.EMPTY_VALUE;
+export class Phone extends Base {
+  protected _mask = null;
 
-  if (checkRepeatedSequence(phone)) {
-    throw ValidationBRError.REPEATED_SEQUENCE;
-  }
+  // Fixos (STFC/SCM): 8 dígitos iniciados em 2 a 6 — Resolução Anatel nº 749/2022, art. 11, I, "a".
+  // Celulares (SMP): 9 dígitos iniciados em 9.
+  private _regex = /^(?<ddi>\+55)?(?<ddd>\d{2})(?<phone>9\d{8}|[2-6]\d{7})$/;
+  // private _parts = { ddd: '', phone: '', isMobile: false };
+  private static _ddds: string[] = [
+    '11', '12', '13', '14', '15', '16', '17', '18', '19', '21',
+    '22', '24', '27', '28', '31', '32', '33', '34', '35', '37',
+    '38', '41', '42', '43', '44', '45', '46', '47', '48', '49',
+    '51', '53', '54', '55', '61', '62', '63', '64', '65', '66',
+    '67', '68', '69', '71', '73', '74', '75', '77', '79', '81',
+    '82', '83', '84', '85', '86', '87', '88', '89', '91', '92',
+    '93', '94', '95', '96', '97', '98', '99',
+  ];
 
-  if (phone.length < 8 || phone.length > 11) {
-    throw ValidationBRError.INVALID_FORMAT;
-  }
+  private _ddd: string = '';
+  private _phone: string = '';
+  private _ddi: string = '';
+  private _isMobile: boolean = false;
 
-  if (phone.length > 9 && [0, 1].indexOf(phone.indexOf('0')) !== -1) {
-    throw ValidationBRError.INVALID_FORMAT;
-  }
+  constructor(protected _value: string) {
+    super(_value);
+    this.normalize();
+    this.parse();
 
-  const localNumber = phone.length > 9 ? phone.substring(2) : phone;
-
-  if (localNumber.length === 8) {
-    if ([2, 3, 4, 5, 6, 7, 8].indexOf(Number(localNumber[0])) === -1) {
-      throw ValidationBRError.INVALID_FORMAT;
+    if (!this.validate()) {
+      throw new DDDNotFoundException();
     }
-
-    return true;
   }
 
-  if (localNumber[0] !== '9') {
-    throw ValidationBRError.INVALID_FORMAT;
+  get ddi(): string {
+    return this._ddi;
   }
 
-  return true;
-};
-
-/**
- * validate()
- * Valida se um número é válido
- *
- * @param {String} value Número a ser validado
- * @returns {Boolean}
- */
-export const validate = (value: string | number): boolean => {
-  try {
-    return validateOrFail(value);
-  } catch (error) {
-    return false;
+  get ddd(): string {
+    return this._ddd;
   }
-};
 
-/**
- * normalize()
- * Retira a máscara do número, retornando apenas os dígitos
- *
- * @param {String} value Número de telefone
- * @returns {String} Número sem máscara
- */
-export const normalize = (value: string | number): string => String(value).replace(/[^0-9]/g, '');
+  get phone(): string {
+    return this._phone;
+  }
 
-/**
- * mask()
- * Aplica a máscara correspondente ao tamanho do número
- *
- * @param {String} value Número de telefone
- * @returns {String} Valor com a máscara
- */
-export const mask = (value: string | number): string => {
-  const phone = normalize(value);
+  get isMobile(): boolean {
+    return this._isMobile;
+  }
 
-  const masks: { [key: number]: string } = {
-    8: '0000-0000',
-    9: '0 0000-0000',
-    10: '(00) 0000-0000',
-    11: '(00) 0 0000-0000',
-  };
+  /**
+   *
+   * Remove os caracteres especiais e somente eles.
+   * Não remove letras e outros caracteres estranhos para evitar que
+   * o validador acabe aceitando um número com letras, por exemplo.
+   *
+   */
+  protected normalize(): string {
+    const clearedNum = this._value.replace(/([()\s-])/g, '');
+    return (this._value = clearedNum);
+  }
 
-  const pattern = masks[phone.length];
+  /**
+   *
+   * Separa o número em ddi, ddd e número
+   *
+   */
+  protected parse() {
+    const match = this._regex.exec(this._value);
 
-  if (!pattern) return phone;
+    if (match?.groups) {
+      this._ddi = match.groups.ddi || '+55';
+      this._ddd = match.groups.ddd;
+      this._phone = match.groups.phone;
+      this._isMobile = match.groups.phone.length === 9;
+      this._value = `${this._ddi}${this._ddd}${this._phone}`;
+    } else {
+      throw new InvalidFormatException();
+    }
+  }
 
-  return applyMask(phone, pattern);
-};
+  /**
+   *
+   * Verifica se o DDD localizado existe na lista de DDDs
+   *
+   */
+  protected validate(): boolean {
+    return Phone._ddds.includes(this._ddd);
+  }
 
-export default validate;
+  /**
+   * Devolve com máscara
+   *
+   */
+  mask(config?: Partial<MaskSettings>): string {
+    return `${config?.withCountry ? '+55 ' : ''}${this._ddd} ${this._phone}`;
+  }
+
+  /**
+   * Devolve o checksum
+   *
+   */
+  static checksum(): string | null {
+    throw new NoChecksumException();
+  }
+
+  /**
+   *
+   * Gera um número fake
+   *
+   */
+  static fake(config?: Partial<FakeSettings>): Phone {
+    // Se definir um DDD pro fake, ele precisa existir
+    const inputInvalidDDD = config?.ddd && !Phone._ddds.includes(config?.ddd);
+    if (inputInvalidDDD) throw new DDDNotFoundException();
+
+    // Se o DDD não estiver preenchido, escolha um da lista
+    const ddd = config?.ddd ?? Random.fromArray(Phone._ddds);
+
+    // Prefixos
+    const mobilePrefixes = ['99', '98', '97'];
+    const landLinePrefixes = ['2', '3', '4', '5', '6'];
+
+    // Se não informar se quer mobile ou fixo, gere o tipo
+    let firstPart;
+    if (config?.isMobile) firstPart = Random.fromArray(mobilePrefixes);
+    else if (config?.isLandline) firstPart = Random.fromArray(landLinePrefixes);
+    else firstPart = Random.fromArray([...mobilePrefixes, ...landLinePrefixes]);
+
+    // Pega o restante do número aleatoriamente
+    const number = Random.number(7, true);
+    const phone = `+55${ddd}${firstPart}${number}`;
+
+    return new Phone(phone);
+  }
+}
+
+export class DDDNotFoundException extends ValidationBRError {
+  constructor() {
+    super('DDD não encontrado');
+  }
+}
