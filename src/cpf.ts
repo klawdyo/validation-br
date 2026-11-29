@@ -87,7 +87,7 @@ export class CPF extends Base {
   //
 
   protected normalize(): void {
-    this._value = this._value.replace(/([.-])/g, '');
+    this._value = this._value.replace(/([\s/.-])/g, '');
   }
 
   /**
