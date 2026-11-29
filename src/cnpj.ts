@@ -108,7 +108,7 @@ export class CNPJ extends Base {
   //
 
   protected normalize(): void {
-    this._value = this._value.replace(/[/.-]/g, '');
+    this._value = this._value.replace(/[\s/.-]/g, '').toUpperCase();
   }
 
   /**
