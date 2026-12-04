@@ -66,6 +66,11 @@ const ATEXT_PART = /^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+$/;
 const DOMAIN_LABEL = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
 const TLD = /^(?:[a-z]{2,}|xn--[a-z0-9]{2,59})$/i;
 
+/**
+ * 
+ * Função base que verifica se um valor é e-mail
+ * 
+ */
 export function isEmail(value: string): boolean {
   if (typeof value !== 'string') return false;
 

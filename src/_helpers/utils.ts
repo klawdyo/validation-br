@@ -31,7 +31,6 @@ export function checkRepeatedSequence(value: string) {
  * e soma o resultado ao final
  *
  * @example
- *   sumElementsByMultipliers('123', '987')      //-> 46
  *   sumElementsByMultipliers('123', [9, 8, 7])  //-> 46
  *
  * @param {String} value
