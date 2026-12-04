@@ -16,7 +16,7 @@ import {
   isCAEPF,
   isCEP,
   isCertidao,
-  isCBISinter,
+  isCIB,
   isUF,
   isEmail,
 } from '../src'
@@ -24,7 +24,7 @@ import { Boleto } from '../src/boleto'
 import { CAEPF } from '../src/caepf'
 import { CEP } from '../src/cep'
 import { Certidao } from '../src/certidao'
-import { CBISinter } from '../src/cbi_sinter'
+import { CIB } from '../src/cib'
 
 describe('ValidateBR', () => {
   test('Deve importar isCNH', () => {
@@ -146,9 +146,9 @@ describe('ValidateBR', () => {
     expect(isCertidao(Certidao.fake().value)).toBeTruthy()
   })
 
-  test('Deve importar isCBISinter', () => {
-    expect(isCBISinter).toBeDefined()
-    expect(isCBISinter(CBISinter.fake().value)).toBeTruthy()
+  test('Deve importar isCIB', () => {
+    expect(isCIB).toBeDefined()
+    expect(isCIB(CIB.generate().value)).toBeTruthy()
   })
 
   test('Deve importar isUF', () => {

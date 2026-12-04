@@ -17,7 +17,7 @@ import { Boleto } from './boleto';
 import { CAEPF } from './caepf';
 import { CEP } from './cep';
 import { Certidao, CertidaoTipoLivro, CertidaoServico } from './certidao';
-import { CBISinter } from './cbi_sinter';
+import { CIB } from './cib';
 import { UF } from './uf';
 
 export { PixKeys, CertidaoTipoLivro, CertidaoServico };
@@ -51,6 +51,6 @@ export function isBoleto(value: string) { return validate(() => new Boleto(value
 export function isCAEPF(value: string) { return validate(() => new CAEPF(value)) }
 export function isCEP(value: string) { return validate(() => new CEP(value)) }
 export function isCertidao(value: string) { return validate(() => new Certidao(value)) }
-export function isCBISinter(value: string) { return validate(() => new CBISinter(value)) }
+export function isCIB(value: string) { return CIB.isValid(value) }
 export function isUF(value: string) { return validate(() => new UF(value)) }
 

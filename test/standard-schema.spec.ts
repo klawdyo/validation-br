@@ -9,9 +9,9 @@ import { Base } from '../src/base';
 import { Boleto } from '../src/boleto';
 import { CAEPF } from '../src/caepf';
 import { CarPlate } from '../src/carplate';
-import { CBISinter } from '../src/cbi_sinter';
 import { CEP } from '../src/cep';
 import { Certidao } from '../src/certidao';
+import { CIB } from '../src/cib';
 import { CNH } from '../src/cnh';
 import { CNPJ } from '../src/cnpj';
 import { CPF } from '../src/cpf';
@@ -28,9 +28,9 @@ import {
   boletoSchema,
   caepfSchema,
   carPlateSchema,
-  cbiSinterSchema,
   cepSchema,
   certidaoSchema,
+  cibSchema,
   cnhSchema,
   cnpjSchema,
   cpfSchema,
@@ -306,10 +306,10 @@ describe('Standard Schema v1', () => {
         invalidInput: '1234',
       },
       {
-        name: 'cbiSinterSchema',
-        factory: cbiSinterSchema,
-        DocClass: CBISinter,
-        validInput: CBISinter.fake().mask(),
+        name: 'cibSchema',
+        factory: cibSchema,
+        DocClass: CIB,
+        validInput: CIB.generate().mask(),
         invalidInput: 'INVALIDO',
       },
       {

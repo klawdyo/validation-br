@@ -1,9 +1,9 @@
 import { Boleto } from '../boleto';
 import { CAEPF } from '../caepf';
 import { CarPlate } from '../carplate';
-import { CBISinter } from '../cbi_sinter';
 import { CEP } from '../cep';
 import { Certidao } from '../certidao';
+import { CIB } from '../cib';
 import { CNH } from '../cnh';
 import { CNPJ } from '../cnpj';
 import { CPF } from '../cpf';
@@ -41,9 +41,9 @@ export type {
 export const boletoSchema = /*#__PURE__*/ bindSchema(Boleto);
 export const caepfSchema = /*#__PURE__*/ bindSchema(CAEPF);
 export const carPlateSchema = /*#__PURE__*/ bindSchema(CarPlate);
-export const cbiSinterSchema = /*#__PURE__*/ bindSchema(CBISinter);
 export const cepSchema = /*#__PURE__*/ bindSchema(CEP);
 export const certidaoSchema = /*#__PURE__*/ bindSchema(Certidao);
+export const cibSchema = /*#__PURE__*/ bindSchema(CIB);
 export const cnhSchema = /*#__PURE__*/ bindSchema(CNH);
 export const cnpjSchema = /*#__PURE__*/ bindSchema(CNPJ);
 export const cpfSchema = /*#__PURE__*/ bindSchema(CPF);

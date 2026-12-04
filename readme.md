@@ -2,7 +2,7 @@
 
 > **Documentação oficial:** [validation-br.js.org](https://validation-br.js.org/) (v2) · Procurando a versão 1? Veja a [documentação da v1](https://validation-br.js.org/v1/) ou a [branch `v1`](https://github.com/klawdyo/validation-br/tree/v1) no GitHub.
 
-Biblioteca de validação de documentos pessoais do Brasil com suporte a CPF, CNPJ (numérico e alfanumérico), CAEPF, Título Eleitoral, PIS/PASEP, CNH, Telefone, E-mail, UUID, Placa de Veículo (padrão antigo e Mercosul), Chave Pix e Pix Copia e Cola. Também valida numerações de outros tipos de registros como RENAVAM, Processos Judiciais, Número de Protocolo do Governo Federal, Objetos registrados de Rastreamento dos Correios, CEP, Certidões (matrícula CNJ), Código Imobiliário Brasileiro (CIB/SINTER) e Boleto Bancário (linha digitável e código de barras).
+Biblioteca de validação de documentos pessoais do Brasil com suporte a CPF, CNPJ (numérico e alfanumérico), CAEPF, Título Eleitoral, PIS/PASEP, CNH, Telefone, E-mail, UUID, Placa de Veículo (padrão antigo e Mercosul), Chave Pix e Pix Copia e Cola. Também valida numerações de outros tipos de registros como RENAVAM, Processos Judiciais, Número de Protocolo do Governo Federal, Objetos registrados de Rastreamento dos Correios, CEP, Certidões (matrícula CNJ), Cadastro Imobiliário Brasileiro (CIB) e Boleto Bancário (linha digitável e código de barras).
 
 Validation-BR também permite criação de números fake para facilitar o desenvolvimento e testes, além de aplicar máscaras, ocultar dados sensíveis (`.redact()`) e calcular somente os dígitos verificadores.
 
@@ -166,7 +166,7 @@ O mesmo padrão (`new CPF(value)`, `.mask()`, `CPF.fake()`, `CPF.checksum()`) se
 - [isCAEPF](#iscaepf-value) - Validação de CAEPF (Cadastro de Atividade Econômica da Pessoa Física)
 - [isCEP](#iscep-value) - Validação de CEP e busca de UF pelo CEP
 - [isCertidao](#iscertidao-value) - Validação de matrícula de certidão (padrão CNJ, 32 dígitos)
-- [isCBISinter](#iscbisinter-value) - Validação do Código Imobiliário Brasileiro (CIB/SINTER)
+- [isCIB](#iscib-value) - Validação do código do Cadastro Imobiliário Brasileiro (CIB)
 - [isUF](#isuf-value) - Validação de Unidades Federativas
 
 ### Funções auxiliares (dão suporte à validação de chave Pix)
@@ -731,30 +731,40 @@ import { CertidaoTipoLivro, CertidaoServico } from 'validation-br/certidao'
 Certidao.fake({ tipoLivro: CertidaoTipoLivro.Nascimento, servico: CertidaoServico.RegistroCivilPessoasNaturais })
 ```
 
-### isCBISinter( `value` )
+### isCIB( `value` )
 
-Valida o Código Imobiliário Brasileiro (CIB) no padrão SINTER: 7 caracteres alfanuméricos (Base 32 de Crockford) seguidos de um dígito verificador.
+Valida o código do Cadastro Imobiliário Brasileiro (CIB), o identificador de imóveis do SINTER: 7 caracteres alfanuméricos (Base 32 de Crockford, sem as letras I, L, O e U) seguidos de um dígito verificador. Códigos só com números (os antigos NIRF) usam o módulo 11; códigos com letras usam o módulo 31. A validação é estrita: espaços, pontos e as letras I, L, O e U são rejeitados, e só o hífen é aceito como separador.
 
 ```js
 // Importação somente da validação
-import { isCBISinter } from 'validation-br'
+import { isCIB } from 'validation-br'
 // ou
 // Importação do submódulo
-import { CBISinter } from 'validation-br/cbi_sinter'
+import { CIB } from 'validation-br/cib'
 
 // Valida
-isCBISinter('41DNR433') //-> true
+isCIB('41DNR433') //-> true
+isCIB('A3N8Z4F-Y') //-> true
+isCIB('9999999-4') //-> true (só números, módulo 11)
+isCIB('OOO1234-3') //-> false (a letra O não existe no CIB)
+
+// Valida pela classe, sem criar instância e sem lançar exceção
+CIB.isValid('41DNR433') //-> true
 
 // Instância (lança exceção se inválido)
-const cib = new CBISinter('41DNR433')
+const cib = new CIB('41DNR433')
 cib.value // -> '41DNR433'
 cib.mask() // -> '41DNR43-3'
 
-// Código fake (retorna uma instância de CBISinter)
-CBISinter.fake() // -> CBISinter { value: '...' }
+// Gera um código válido, só com números (retorna uma instância de CIB)
+CIB.generate() // -> CIB { value: '...' }
+// Gera um código com letras
+CIB.generate({ alphanumeric: true })
+// CIB.fake() está depreciado, use CIB.generate()
 
 // Calcula o DV a partir dos 7 primeiros caracteres
-CBISinter.checksum('41DNR43') // -> '3'
+CIB.checksum('41DNR43') // -> '3'
+CIB.checksum('9999999') // -> '4'
 ```
 
 ### isUF( `value` )
@@ -903,6 +913,11 @@ Github actions executados nas versões 18, 20, 22 e 24 do Node, buildando e vali
 
 # Changelog
 
+- **04/12/2026**:
+  - `CBISinter` foi renomeada para `CIB` (Cadastro Imobiliário Brasileiro). O nome anterior estava errado: a sigla é CIB e o SINTER é o sistema que emite o código. O atalho `isCBISinter` virou `isCIB`, o submódulo `validation-br/cbi_sinter` virou `validation-br/cib` e `cbiSinterSchema` virou `cibSchema`
+  - Corrigido o dígito verificador dos códigos só com números (os antigos NIRF), que usam o módulo 11. Antes todo código usava o módulo 31
+  - Validação estrita: o formato é conferido antes do dígito verificador, e as letras I, L, O e U, além de espaços e pontos, passam a ser rejeitados
+  - Adicionado `CIB.generate()`. `CIB.fake()` está depreciado e será removido
 - **12/09/2026**:
   - Adicionadas as validações `PixKey` (chave Pix) e `PixCopyPaste` (Pix Copia e Cola), com seção própria no README (`isPixKey`, `isPixCopyPaste`)
   - Adicionados os atalhos `isBoleto`, `isCAEPF`, `isCEP`, `isCertidao`, `isCBISinter` e `isUF`, que faltavam para essas classes

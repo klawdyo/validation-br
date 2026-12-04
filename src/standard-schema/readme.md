@@ -178,7 +178,7 @@ Todos os 21 documentos da `validation-br` possuem seu respectivo schema em `vali
 | `boletoSchema` | `Boleto` (linha digitável e código de barras) |
 | `caepfSchema` | `CAEPF` |
 | `carPlateSchema` | `CarPlate` (placa antiga e Mercosul) |
-| `cbiSinterSchema` | `CBISinter` (CIB/SINTER) |
+| `cibSchema` | `CIB` (Cadastro Imobiliário Brasileiro) |
 | `cepSchema` | `CEP` |
 | `certidaoSchema` | `Certidao` (matrícula CNJ) |
 | `cnhSchema` | `CNH` |
