@@ -17,22 +17,7 @@ export abstract class Base {
     return this.value;
   }
 
-  //
-  //
-  //
-  //
-  //
-
-  /**
-   * Deve remover apenas pontos e traços.
-   */
-  protected abstract normalize(options?: unknown): void;
-
-  /**
-   * Deve aplicar as regras de validação do dígito verificador do documento
-   */
-  protected abstract validate(options?: unknown): boolean;
-
+ 
   //
   //
   //
