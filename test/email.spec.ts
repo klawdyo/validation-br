@@ -4,16 +4,16 @@ import { Email, isEmail } from '../src/email';
 describe('Email', () => {
   describe('constructor', () => {
     test('Deve definir um email', () => {
-      const email = new Email('klawdyo@gmail.com');
+      const email = new Email('fulano@exemplo.com');
       expect(email).toBeDefined();
     });
 
     test('Deve normalizar e expor value, local e domain corretamente', () => {
-      const email = new Email('  Klawdyo@Gmail.COM  ');
+      const email = new Email('  Fulano@Exemplo.COM  ');
 
-      expect(email.value).toBe('klawdyo@gmail.com');
-      expect(email.local).toBe('klawdyo');
-      expect(email.domain).toBe('gmail.com');
+      expect(email.value).toBe('fulano@exemplo.com');
+      expect(email.local).toBe('fulano');
+      expect(email.domain).toBe('exemplo.com');
     });
 
     test.each([
@@ -75,20 +75,20 @@ describe('Email', () => {
 
   describe('mask', () => {
     test('Deve retornar o valor padrão normalizado', () => {
-      const normal = new Email('  Klawdyo@Gmail.COM  ');
+      const normal = new Email('  Fulano@Exemplo.COM  ');
       const short = new Email('a@b.com');
 
-      expect(normal.mask()).toBe('klawdyo@gmail.com');
+      expect(normal.mask()).toBe('fulano@exemplo.com');
       expect(short.mask()).toBe('a@b.com');
     });
   });
 
   describe('toString', () => {
     test('Deve exibir o valor normalizado', () => {
-      const email = new Email('  Klawdyo@Gmail.COM  ');
+      const email = new Email('  Fulano@Exemplo.COM  ');
 
-      expect(email.toString()).toBe('klawdyo@gmail.com');
-      expect(email.value).toBe('klawdyo@gmail.com');
+      expect(email.toString()).toBe('fulano@exemplo.com');
+      expect(email.value).toBe('fulano@exemplo.com');
     });
   });
 
@@ -178,7 +178,7 @@ describe('Email', () => {
 
   describe('redact', () => {
     test('Deve ocultar parte do usuário mantendo o domínio', () => {
-      expect(new Email('klawdyo@gmail.com').redact()).toBe('kl***o@gmail.com');
+      expect(new Email('fulano@exemplo.com').redact()).toBe('fu***o@exemplo.com');
       expect(new Email('a@b.co').redact()).toBe('a***@b.co');
       expect(new Email('ab@b.co').redact()).toBe('a***@b.co');
     });

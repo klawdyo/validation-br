@@ -3,7 +3,7 @@ import { PixKey, PixKeys } from '../src/pix-key';
 describe('PixKey', () => {
   describe('constructor', () => {
     test('deve estar definido do tipo e-mail', () => {
-      const key = new PixKey('klawdyo@gmail.com');
+      const key = new PixKey('fulano@exemplo.com');
       expect(key).toBeDefined();
       expect(key.type).toBe(PixKeys.email);
     });
@@ -44,7 +44,7 @@ describe('PixKey', () => {
 
   describe('Máscara', () => {
     test('Deve retornar o mesmo valor', () => {
-      const input = 'klawdyo@gmail.com';
+      const input = 'fulano@exemplo.com';
       // const masked = 
       expect(new PixKey(input).mask()).toBe(input);
     });
@@ -82,7 +82,7 @@ describe('PixKey', () => {
     test('Deve delegar a ocultação conforme o tipo da chave Pix', () => {
       expect(new PixKey('74172316085').redact()).toBe('***.723.160-**');
       expect(new PixKey('99360938000180').redact()).toBe('**.***.938/0001-**');
-      expect(new PixKey('klawdyo@gmail.com').redact()).toBe('kl***o@gmail.com');
+      expect(new PixKey('fulano@exemplo.com').redact()).toBe('fu***o@exemplo.com');
       expect(new PixKey('+5584999873456').redact()).toBe('+55 84 9****-**56');
       expect(new PixKey('01234567-0123-4567-8900-000000000000').redact()).toBe(
         '01234567-****-****-****-********0000'
