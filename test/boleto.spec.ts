@@ -249,4 +249,34 @@ describe('Boleto', () => {
       expect(new Boleto(barcode).redact()).toBe(expected);
     });
   });
+
+  describe('parse', () => {
+    test('devolve as partes do boleto, da linha digitável e do código de barras', () => {
+      const expiresAt = new Date('2026-12-25T00:00:00.000Z');
+      const boleto = Boleto.generate({ bank: '341', amount: 1234.56, expiresAt });
+      const line = boleto.toString();
+      const parsed = boleto.parse();
+
+      expect(parsed.bank).toBe('341');
+      expect(parsed.currency).toBe('9');
+      expect(parsed.amount).toBe(1234.56);
+      expect(parsed.expiresAt?.toISOString().substring(0, 10)).toBe('2026-12-25');
+      expect(parsed.expirationFactor).toHaveLength(4);
+      expect(parsed.freeField).toBe(boleto.freeField);
+      expect(parsed.checksums).toEqual({
+        field1: line[9],
+        field2: line[20],
+        field3: line[31],
+        general: line[32],
+      });
+      expect(parsed.barcode).toBe(boleto.toBarcode());
+      expect(parsed.linhaDigitavel).toBe(line);
+      expect(Boleto.parse(boleto.toBarcode())).toEqual(parsed);
+      expect(Boleto.parse(boleto.mask())).toEqual(parsed);
+    });
+
+    test('lança exceção para boleto inválido', () => {
+      expect(() => Boleto.parse('123')).toThrow();
+    });
+  });
 });

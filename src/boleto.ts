@@ -131,7 +131,7 @@ export class Boleto extends Base {
       throw new InvalidChecksumException();
     }
 
-    this.parse();
+    this._fill();
   }
 
   /**
@@ -265,7 +265,7 @@ export class Boleto extends Base {
    * Preenche os campos comuns a partir do valor já validado, convertendo para
    * o código de barras quando o valor recebido for uma linha digitável.
    */
-  private parse(): void {
+  private _fill(): void {
     const barcode = this.toBarcode();
 
     this._bank = barcode.substring(0, 3);
@@ -281,6 +281,47 @@ export class Boleto extends Base {
   //
   //
   //
+
+  /**
+   * parse()
+   * Devolve as partes do boleto: banco, moeda, valor, vencimento, campo livre e
+   * os dígitos verificadores, além do código de barras e da linha digitável.
+   *
+   * @example
+   * new Boleto('23793.38128 60007.827136 95000.063305 9 75520000370000').parse()
+   * // -> { bank: '237', currency: '9', amount: 3700, expiresAt: Date, ... }
+   */
+  parse(): BoletoParsed {
+    const linhaDigitavel = this.toString();
+
+    return {
+      bank: this._bank,
+      currency: linhaDigitavel.substring(3, 4),
+      amount: this.amount,
+      expirationFactor: this._expirationFactor,
+      expiresAt: this.expiresAt,
+      freeField: this._freeField,
+      checksums: {
+        field1: linhaDigitavel.substring(9, 10),
+        field2: linhaDigitavel.substring(20, 21),
+        field3: linhaDigitavel.substring(31, 32),
+        general: this._generalChecksum,
+      },
+      barcode: this.toBarcode(),
+      linhaDigitavel,
+    };
+  }
+
+  /**
+   * parse()
+   * Valida o boleto e devolve as suas partes. Lança exceção se for inválido.
+   *
+   * @example
+   * Boleto.parse('23793.38128 60007.827136 95000.063305 9 75520000370000').bank // -> '237'
+   */
+  static parse(value: string): BoletoParsed {
+    return new Boleto(value).parse();
+  }
 
   /**
    * Devolve sempre o código de barras (44 dígitos), independentemente do
@@ -456,6 +497,30 @@ export class Boleto extends Base {
     return String(rest === 0 ? 0 : 10 - rest);
   }
 
+}
+
+/**
+ * Partes de um boleto, devolvidas por parse()
+ */
+export interface BoletoParsed {
+  /** Código do banco emissor (3 dígitos) */
+  bank: string;
+  /** Código da moeda: sempre "9" (Real) */
+  currency: string;
+  /** Valor em reais */
+  amount: number;
+  /** Fator de vencimento (4 dígitos). "0000" quando não há vencimento */
+  expirationFactor: string;
+  /** Data de vencimento, ou null se o boleto não tiver vencimento */
+  expiresAt: Date | null;
+  /** Campo livre (25 dígitos), definido por cada banco */
+  freeField: string;
+  /** Dígitos verificadores: dos campos 1, 2 e 3 da linha digitável (módulo 10) e o geral (módulo 11) */
+  checksums: { field1: string; field2: string; field3: string; general: string };
+  /** Código de barras (44 dígitos) */
+  barcode: string;
+  /** Linha digitável (47 dígitos, sem máscara) */
+  linhaDigitavel: string;
 }
 
 interface FakeBoletoOptions {
