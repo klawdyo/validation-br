@@ -15,9 +15,10 @@
  *
  * - O hífen é opcional. Ele só separa a base do dígito verificador
  *
- * - O manual da DOI (Receita Federal) manda tratar I e L como 1 e O como 0 ao ler um
- *   código digitado. Esta biblioteca é mais estrita: I, L, O e U são rejeitados, pois o
- *   SINTER nunca emite códigos com essas letras
+ * - I, L, O e U não existem no alfabeto do CIB e nenhum código é emitido com elas, por
+ *   isso um código com essas letras é inválido. O manual da DOI (Receita Federal) diz
+ *   que, na leitura, I e L valem 1 e O vale 0: é a conversão de cadastros antigos
+ *   digitados à mão, que deve ser feita antes de validar
  *
  * - Os códigos antigos do NIRF, que só têm números, valem como CIB. Por isso o DV é
  *   calculado de duas formas, conforme a base tenha apenas números ou também letras

@@ -23,6 +23,9 @@ import { UF } from './uf';
 
 export { PixKeys, CertidaoTipoLivro, CertidaoServico };
 
+// Base 32 de Crockford: converte códigos digitados à mão (I/L -> 1, O -> 0) antes de validar o CIB
+export { Crockford } from './_helpers/crockford';
+
 
 function validate(fn: () => void) {
   try {

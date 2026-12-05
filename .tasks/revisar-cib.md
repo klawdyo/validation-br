@@ -219,9 +219,9 @@ Sem alias, sem re-export, sem aviso de depreciação. Decisão do usuário (04/1
 
 Mesma renomeação, sem redirecionamento da URL antiga:
 
-- [ ] `src/v2/cbi_sinter.md` vira `src/v2/cib.md`; título "CBI/SINTER" vira "CIB"; corrigir `description`, texto do componente e `placeholder`
+- [x] (05/12/2026; 301 de `/v2/cbi_sinter` para `/v2/cib` no `vercel.json`) `src/v2/cbi_sinter.md` vira `src/v2/cib.md`; título "CBI/SINTER" vira "CIB"; corrigir `description`, texto do componente e `placeholder`
 - [ ] `src/v2/.vitepress/v2.config.ts` linha 36: item do menu "CBI Sinter" vira "CIB", link `/v2/cib`
-- [ ] `src/public/diagrams/cbi-sinter-check-digits.svg` vira `cib-check-digits.svg` (e atualizar a referência em `cib.md`). O diagrama muda de novo se o algoritmo mudar na fase 2, então renomear já e regenerar depois
+- [x] (05/12/2026; e criado `cib-numeric-check-digits.svg`, módulo 11) `src/public/diagrams/cbi-sinter-check-digits.svg` vira `cib-check-digits.svg` (e atualizar a referência em `cib.md`). O diagrama muda de novo se o algoritmo mudar na fase 2, então renomear já e regenerar depois
 - [ ] `src/index.md` linhas ~451-469: card da home (`id`, `tag`, `title`, `details`, `href` e os trechos de código)
 - [ ] `src/v2/fake.md`: referência ao `CBISinter.fake()`
 - [ ] Posts do blog: `validadores-documentos-brasileiros-javascript.md` (linha 83), `validation-br-2-0-lancamento.md` (linhas 63, 71, 76), `redact-ocultar-cpf-lgpd.md` (linha 71). **Posts já publicados:** decidir se editam o trecho do código ou ganham nota de errata, já que descrevem a v2.0.0
@@ -265,3 +265,9 @@ Correções vindas da investigação (valem para readme, páginas e posts):
 
 - Retrocompatibilidade com `CBISinter` / `isCBISinter` / `validation-br/cbi_sinter` (decisão do usuário: remover completamente)
 - Consulta online ao SINTER (a investigação não encontrou serviço público de consulta confirmado)
+
+## Crockford público (05/12/2026)
+
+- [x] `Crockford` exportado pelo `index` (`import { Crockford } from 'validation-br'`); continua sendo helper em `src/_helpers/` (correção do usuário). Pedido do usuário: "se a classe existe é para ser usada".
+- O CIB rejeita I, L, O e U porque essas letras não existem no alfabeto e nunca são emitidas, e não por preferência da lib. A conversão de cadastros antigos (I/L → 1, O → 0) é feita com `Crockford.normalize()` antes de validar.
+- A docs usa a beta.1, que não exporta o `Crockford`: os exemplos da página do CIB só rodam depois de publicar a próxima beta.
