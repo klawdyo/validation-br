@@ -20,7 +20,7 @@
   <a href="#uso">Uso</a> ·
   <a href="#documentos">Documentos</a> ·
   <a href="#standard-schema">Standard Schema</a> ·
-  <a href="#integrações">Integrações</a> ·
+  <a href="#exemplos-de-integração">Exemplos de integração</a> ·
   <a href="#decisões-da-lib">Decisões da lib</a> ·
   <a href="#referências">Referências</a>
 </p>
@@ -36,7 +36,7 @@
   <a href="https://validation-br.js.org/v2/nup17">NUP17</a> ·
   <a href="https://validation-br.js.org/v2/judicial-process">Processo judicial</a> ·
   <a href="https://validation-br.js.org/v2/certidao">Certidão</a> ·
-  <a href="https://validation-br.js.org/v2/cbi_sinter">CIB</a> ·
+  <a href="https://validation-br.js.org/v2/cib">CIB</a> ·
   <a href="https://validation-br.js.org/v2/carplate">Placa</a> ·
   <a href="https://validation-br.js.org/v2/cep">CEP</a> ·
   <a href="https://validation-br.js.org/v2/uf">UF</a> ·
@@ -59,7 +59,7 @@ Funciona com CommonJS e ES Modules. Quem vem da versão 1 deve ler o [guia de mi
 
 # Uso
 
-Para só saber se um valor é válido, use as funções `isX()`:
+Para só saber se um valor é válido, use as funções do pacote principal, como `isCPF()` e `isCNPJ()`:
 
 ```js
 import { isCPF, isCNPJ } from 'validation-br'
@@ -100,7 +100,7 @@ Todas as classes seguem esse padrão. Mais detalhes em [objeto de valor](https:/
 | NUP17 (protocolo federal) | `isNUP17` | `NUP17` de `validation-br/nup17` | [ver](https://validation-br.js.org/v2/nup17) |
 | Processo judicial | `isJudicialProcess` | `JudicialProcess` de `validation-br/judicial-process` | [ver](https://validation-br.js.org/v2/judicial-process) |
 | Certidão (matrícula) | `isCertidao` | `Certidao` de `validation-br/certidao` | [ver](https://validation-br.js.org/v2/certidao) |
-| CIB (Cadastro Imobiliário) | `isCIB` | `CIB` de `validation-br/cib` | [ver](https://validation-br.js.org/v2/cbi_sinter) |
+| CIB (Cadastro Imobiliário) | `isCIB` | `CIB` de `validation-br/cib` | [ver](https://validation-br.js.org/v2/cib) |
 | Placa de veículo | `isCarPlate` | `CarPlate` de `validation-br/carplate` | [ver](https://validation-br.js.org/v2/carplate) |
 | CEP | `isCEP` | `CEP` de `validation-br/cep` | [ver](https://validation-br.js.org/v2/cep) |
 | UF | `isUF` | `UF` de `validation-br/uf` | [ver](https://validation-br.js.org/v2/uf) |
@@ -147,9 +147,9 @@ import { cpfSchema } from 'validation-br/standard-schema'
 
 Opções e lista de schemas na [documentação de Standard Schema](https://validation-br.js.org/v2/standard-schema).
 
-# Integrações
+# Exemplos de integração
 
-As funções `isX()` servem de regra em qualquer biblioteca de validação. Há exemplos para [Zod](https://validation-br.js.org/v2/integrations/zod), [Valibot](https://validation-br.js.org/v2/integrations/valibot), [ArkType](https://validation-br.js.org/v2/integrations/arktype), [TypeBox](https://validation-br.js.org/v2/integrations/typebox), [AJV](https://validation-br.js.org/v2/integrations/ajv), [Superstruct](https://validation-br.js.org/v2/integrations/superstruct), [Effect Schema](https://validation-br.js.org/v2/integrations/effect-schema), [VineJS](https://validation-br.js.org/v2/integrations/vinejs), [TanStack Form](https://validation-br.js.org/v2/integrations/tanstack-form), [Vest](https://validation-br.js.org/v2/integrations/vest), [VeeValidate](https://validation-br.js.org/v2/integrations/vee-validate), [Vuelidate](https://validation-br.js.org/v2/integrations/vuelidate), [class-validator](https://validation-br.js.org/v2/integrations/class-validator), [Indicative](https://validation-br.js.org/v2/integrations/indicative), [Joi](https://validation-br.js.org/v2/integrations/joi) e [Yup](https://validation-br.js.org/v2/integrations/yup). Os projetos completos estão na pasta [examples](examples).
+A `validation-br` não depende de nenhuma biblioteca. Funções como `isCPF()` e `CPF.isValid()` servem de regra em qualquer biblioteca de validação. Há exemplos para [Zod](https://validation-br.js.org/v2/integrations/zod), [Valibot](https://validation-br.js.org/v2/integrations/valibot), [ArkType](https://validation-br.js.org/v2/integrations/arktype), [TypeBox](https://validation-br.js.org/v2/integrations/typebox), [AJV](https://validation-br.js.org/v2/integrations/ajv), [Superstruct](https://validation-br.js.org/v2/integrations/superstruct), [Effect Schema](https://validation-br.js.org/v2/integrations/effect-schema), [VineJS](https://validation-br.js.org/v2/integrations/vinejs), [TanStack Form](https://validation-br.js.org/v2/integrations/tanstack-form), [Vest](https://validation-br.js.org/v2/integrations/vest), [VeeValidate](https://validation-br.js.org/v2/integrations/vee-validate), [Vuelidate](https://validation-br.js.org/v2/integrations/vuelidate), [class-validator](https://validation-br.js.org/v2/integrations/class-validator), [Indicative](https://validation-br.js.org/v2/integrations/indicative), [Joi](https://validation-br.js.org/v2/integrations/joi) e [Yup](https://validation-br.js.org/v2/integrations/yup). Os projetos completos estão na pasta [examples](examples).
 
 # Decisões da lib
 
