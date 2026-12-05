@@ -104,6 +104,8 @@ Decidido em 05/12/2026:
 - O formulário tem: tipo da chave (CPF, CNPJ, e-mail, telefone ou chave aleatória), chave, nome, cidade, CEP, valor, descrição, txId e uso único. Na pixjs não havia txId (era gerado um número aleatório); aqui ele é um campo do formulário.
 - Ao gerar, mostra ao lado o QR code e o código copia e cola, com um botão de copiar.
 - O texto da página usa palavras-chave como "gere seu Pix estático grátis", "Pix gratuitamente", "crie um Pix para usar na sua loja" e "receba com Pix sem pagar".
+- A página tem uma imagem que mostra como o código é montado (ID + tamanho + valor, campos do exemplo e cálculo do CRC): `public/diagrams/pix-brcode-structure.svg`. O código de exemplo usa `fulano@exemplo.com`.
+- A última seção é `## Referências`, com links oficiais (BC, manual do BR Code, API Pix, EMVCo). Isso vale como padrão para todas as páginas da documentação (pedido de 05/12/2026).
 - Enquanto a versão com `Pix` não é publicada no npm, a documentação usa a lib local só no `npm run dev` (alias do Vite). O build da Vercel continua usando o npm.
 
 ## Implementação (05/12/2026, branch `pix`)
