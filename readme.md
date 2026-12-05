@@ -84,7 +84,7 @@ CPF.generate()          // -> um CPF válido aleatório
 CPF.checksum('906259666') // -> '51'
 ```
 
-Todas as classes seguem esse padrão. Mais detalhes em [objeto de valor](https://validation-br.js.org/v2/value-object), [redact](https://validation-br.js.org/v2/redact), [generate](https://validation-br.js.org/v2/fake) e [utilitários](https://validation-br.js.org/v2/utils).
+Todas as classes seguem esse padrão. Mais detalhes em [objeto de valor](https://validation-br.js.org/v2/value-object), [redact](https://validation-br.js.org/v2/redact), [generate](https://validation-br.js.org/v2/generate) e [utilitários](https://validation-br.js.org/v2/utils).
 
 # Documentos
 
