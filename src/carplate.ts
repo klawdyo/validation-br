@@ -111,11 +111,19 @@ export class CarPlate extends Base {
 
   /**
    * generate()
-   * Gera uma placa válida aleatória (padrão antigo ou Mercosul).
+   * Gera uma placa válida aleatória no formato Mercosul (AAA0A00).
+   * Só gera no padrão antigo (AAA0000) com `oldPattern: true`; qualquer outro valor
+   * gera Mercosul.
+   *
+   * @example
+   * CarPlate.generate() // -> CarPlate { value: 'BRA2E19' }
+   * CarPlate.generate({ oldPattern: true }) // -> CarPlate { value: 'ABC1234' }
    */
-  static generate(): CarPlate {
-    const fake = `${Random.alpha(3)}${Random.number(1)}${Random.alpha()}${Random.number(2, true)}`;
-    return new CarPlate(fake)
+  static generate(options: Partial<GenerateInput> = {}): CarPlate {
+    const oldPattern = options?.oldPattern === true;
+    const fifth = oldPattern ? Random.number(1) : Random.alpha();
+    const plate = `${Random.alpha(3)}${Random.number(1)}${fifth}${Random.number(2, true)}`;
+    return new CarPlate(plate);
   }
 
   /**
@@ -125,3 +133,8 @@ export class CarPlate extends Base {
     return CarPlate.generate();
   }
 }
+
+type GenerateInput = {
+  /** Gera no padrão antigo (AAA0000). Só vale quando for exatamente true */
+  oldPattern?: boolean;
+};
