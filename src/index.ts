@@ -55,5 +55,7 @@ export function isCAEPF(value: string) { return CAEPF.isValid(value) }
 export function isCEP(value: string) { return CEP.isValid(value) }
 export function isCertidao(value: string) { return Certidao.isValid(value) }
 export function isCIB(value: string) { return CIB.isValid(value) }
+/** @deprecated Use isCIB(). Será removido em uma versão futura. */
+export function isCBISinter(value: string) { return CIB.isValid(value) }
 export function isUF(value: string) { return UF.isValid(value) }
 

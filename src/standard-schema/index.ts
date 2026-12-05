@@ -45,6 +45,8 @@ export const carPlateSchema = /*#__PURE__*/ bindSchema(CarPlate);
 export const cepSchema = /*#__PURE__*/ bindSchema(CEP);
 export const certidaoSchema = /*#__PURE__*/ bindSchema(Certidao);
 export const cibSchema = /*#__PURE__*/ bindSchema(CIB);
+/** @deprecated Use cibSchema. Será removido em uma versão futura. */
+export const cbiSinterSchema = cibSchema;
 export const cnhSchema = /*#__PURE__*/ bindSchema(CNH);
 export const cnpjSchema = /*#__PURE__*/ bindSchema(CNPJ);
 export const cpfSchema = /*#__PURE__*/ bindSchema(CPF);
