@@ -20,6 +20,7 @@ O pacote é distribuído com build duplo, compatível tanto com `require` (Commo
 - [Usando em outras bibliotecas de validação (Exemplos)](#usando-em-outras-bibliotecas-de-validação)
 - [Testes](#testes) e [Github Actions](#github-actions)
 - [Changelog](#changelog) e [Referências](#referências)
+- [Decisões da lib](#decisões-da-lib)
 
 # Instalação
 
@@ -161,7 +162,8 @@ O mesmo padrão (`new CPF(value)`, `.mask()`, `CPF.fake()`, `CPF.checksum()`) se
 - [isTituloEleitor](#istituloeleitor-value) - Validação do Título de Eleitor
 - [isCarPlate](#iscarplate-value) - Validação de placa de veículo (padrão antigo e Mercosul)
 - [isPixKey](#ispixkey-value) - Validação de chave Pix (CPF, CNPJ, e-mail, telefone ou aleatória)
-- [isPixCopyPaste](#ispixcopypaste-value) - Validação de Pix Copia e Cola
+- [isPix](#ispix-value) - Validação, leitura e geração de Pix Copia e Cola
+- [isPixCopyPaste](#ispixcopypaste-value) - Validação de Pix Copia e Cola (depreciado, use `isPix`)
 - [isBoleto](#isboleto-value) - Validação de boleto bancário (linha digitável e código de barras)
 - [isCAEPF](#iscaepf-value) - Validação de CAEPF (Cadastro de Atividade Econômica da Pessoa Física)
 - [isCEP](#iscep-value) - Validação de CEP e busca de UF pelo CEP
@@ -576,7 +578,53 @@ key.type === PixKeys.cpf // -> true
 PixKey.fake({ type: PixKeys.email })
 ```
 
+### isPix( `value` )
+
+Valida, lê e gera o Pix Copia e Cola (BR Code). A validação é estrita: o código precisa começar em `000201` e terminar em `6304` + CRC, sem espaços nas pontas. Os campos do meio podem estar em qualquer ordem, e o tamanho de cada campo é conferido em todos os níveis. O código nunca é alterado: `value` é exatamente o texto recebido.
+
+```js
+// Importação somente da validação
+import { isPix } from 'validation-br'
+// ou
+// Importação do submódulo
+import { Pix } from 'validation-br/pix'
+
+const code = '00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D'
+
+// Valida
+isPix(code) //-> true
+isPix(` ${code}`) //-> false (espaço na ponta)
+Pix.isValid(code) //-> true
+
+// Instância (lança exceção se inválido; a mensagem indica o campo)
+const pix = new Pix(code)
+pix.value // -> o código, exatamente como foi recebido
+
+// Lê os campos
+pix.parse().name // -> 'Fulano de Tal'
+Pix.parse(code).account.key // -> '123e4567-e12b-12d1-a456-426655440000'
+
+// Gera um Pix estático (retorna uma instância de Pix)
+Pix.generate({
+  key: 'fulano@exemplo.com', // CPF, CNPJ, e-mail, telefone ou chave aleatória; também aceita PixKey
+  name: 'Fulano de Tal',     // até 25 caracteres, convertido para ASCII
+  city: 'Brasília',          // até 15 caracteres, convertido para ASCII
+  amount: 12.5,              // opcional; sem valor, o pagador informa quanto pagar
+  txId: 'PEDIDO123',         // opcional; sem ele, é usado ***
+  description: 'Pedido 123', // opcional
+  zipcode: '70000-000',      // opcional, em texto (número é rejeitado), validado pela classe CEP
+  isUnique: false,           // opcional; true gera um código de uso único
+}).value // -> '000201...6304XXXX'
+
+// CRC de um código terminado em 6304
+Pix.checksum('00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***6304') // -> '1D3D'
+```
+
+> `Pix` não possui `fake()`. A geração só cria Pix estático (com chave); o Pix dinâmico (com URL) é apenas lido e validado. Veja as [decisões da lib sobre o Pix](#pix) (txId, valor zero, CEP e outras).
+
 ### isPixCopyPaste( `value` )
+
+> **Depreciado.** Use [`isPix`](#ispix-value) e a classe `Pix`. `PixCopyPaste` será removido em uma versão futura.
 
 Valida uma string de Pix Copia e Cola (BR Code), incluindo o CRC16 ao final.
 
@@ -984,3 +1032,19 @@ Github actions executados nas versões 18, 20, 22 e 24 do Node, buildando e vali
 - [Formato da chave aleatória (EVP) do Pix - UUID v4](https://github.com/bacen/pix-api/issues/53)
 - [Chave aleatória do Pix: o que é, como funciona e é segura?](https://blog.starkbank.com/chave-aleatoria-do-pix/)
 - [EVP Pix: entenda o funcionamento e segurança dessa chave](https://www.iugu.com/blog/evp-pix)
+
+# Decisões da lib
+
+Escolhas que a `validation-br` fez onde a norma deixa espaço ou onde a prática dos bancos difere dela. Ficam registradas aqui para que o comportamento não pareça um erro.
+
+## Pix
+
+- **txId opcional na geração.** Sem txId, `Pix.generate()` grava `***` no campo `62-05`. O manual do BR Code permite omitir o campo, mas, em teste com 8 apps de bancos, 5 rejeitaram o código sem ele e todos aceitaram o `***`. Um `***` informado explicitamente tem o mesmo efeito.
+- **Código sem txId continua válido na leitura.** `Pix.isValid()` e `Pix.parse()` seguem o manual e aceitam um código sem o campo `62-05`. A regra prática vale só para o que a lib gera.
+- **Valor zero é omitido.** `amount` igual a `0`, `"0"`, `"0.00"`, vazio ou só com espaços não gera o campo `54`, e o pagador informa quanto pagar.
+- **CEP só como texto.** `zipcode` aceita texto (`'05409-000'`, `'05409000'`) ou uma instância de `CEP`. Como número, é rejeitado: `05409000` vira `5409000` e o CEP muda.
+- **Só ASCII em nome, cidade e descrição.** Os acentos são removidos e o que não for ASCII visível (`º`, `€`, emoji, quebra de linha) é apagado. O tamanho de cada campo é contado em caracteres e o CRC em bytes; só com ASCII as duas contas coincidem em qualquer leitor. A chave nunca é alterada: mudar uma letra mudaria o recebedor.
+- **Chave sempre no formato do DICT.** A chave passa pela `PixKey`: CPF e CNPJ sem pontuação, telefone com `+55`, e-mail e chave aleatória em minúsculas. A chave aleatória precisa ser um UUID v4.
+- **CPF ou telefone.** Um texto de 11 dígitos pode ser um CPF válido e também um celular sem `+55`. A `PixKey` testa o CPF primeiro. Se o seu formulário pergunta o tipo da chave, passe a instância certa para o `Pix.generate()`, por exemplo `key: new Phone('84999999999')`.
+- **Campos do meio em qualquer ordem.** Na leitura, só o início (`000201`) e o fim (`6304` + CRC) têm posição fixa. A geração sempre usa a ordem padrão.
+- **O código nunca é alterado.** `value` é exatamente o texto recebido: espaços nas pontas tornam o código inválido, e a lib não reordena campos nem recalcula o CRC de um código recebido.

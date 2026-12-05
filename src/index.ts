@@ -8,6 +8,7 @@ import { CarPlate } from './carplate';
 import { Phone } from './phone';
 import { PixKey, PixKeys } from './pix-key';
 import { PixCopyPaste } from './pix-copy-paste';
+import { Pix } from './pix';
 import { JudicialProcess } from './judicial-process';
 import { PostalTrackCode } from './postal-track-code';
 import { TituloEleitor } from './tituloEleitor';
@@ -41,7 +42,9 @@ export function isNUP17(value: string) { return validate(() => new NUP17(value))
 export function isPhone(value: string) { return validate(() => new Phone(value)) }
 export function isPIS(value: string) { return validate(() => new PIS(value)) }
 export function isPixKey(value: string) { return validate(() => new PixKey(value)) }
+/** @deprecated Use isPix(). Será removido em uma versão futura. */
 export function isPixCopyPaste(value: string) { return validate(() => new PixCopyPaste(value)) }
+export function isPix(value: string) { return Pix.isValid(value) }
 export function isPostalTrackCode(value: string) { return validate(() => new PostalTrackCode(value)) }
 export function isRenavam(value: string) { return validate(() => new Renavam(value)) }
 export function isTituloEleitor(value: string) { return validate(() => new TituloEleitor(value)) }

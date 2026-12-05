@@ -50,6 +50,7 @@
       "nup17": ["dist/cjs/nup17.d.ts"],
       "phone": ["dist/cjs/phone.d.ts"],
       "pis-pasep": ["dist/cjs/pis-pasep.d.ts"],
+      "pix": ["dist/cjs/pix.d.ts"],
       "pix-copy-paste": ["dist/cjs/pix-copy-paste.d.ts"],
       "pix-key": ["dist/cjs/pix-key.d.ts"],
       "postal-track-code": ["dist/cjs/postal-track-code.d.ts"],

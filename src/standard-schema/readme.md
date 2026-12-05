@@ -189,7 +189,8 @@ Todos os 21 documentos da `validation-br` possuem seu respectivo schema em `vali
 | `nup17Schema` | `NUP17` (protocolo federal) |
 | `phoneSchema` | `Phone` (telefone brasileiro) |
 | `pisSchema` | `PIS` (PIS, PASEP, NIS e NIT) |
-| `pixCopyPasteSchema` | `PixCopyPaste` (BR Code) |
+| `pixSchema` | `Pix` (Pix copia e cola / BR Code) |
+| `pixCopyPasteSchema` | `PixCopyPaste` (depreciado, use `pixSchema`) |
 | `pixKeySchema` | `PixKey` (CPF, CNPJ, e-mail, telefone ou EVP) |
 | `postalTrackCodeSchema` | `PostalTrackCode` (rastreamento dos Correios) |
 | `renavamSchema` | `Renavam` |

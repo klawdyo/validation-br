@@ -20,6 +20,7 @@ import { JudicialProcess } from '../src/judicial-process';
 import { NUP17 } from '../src/nup17';
 import { Phone } from '../src/phone';
 import { PIS } from '../src/pis-pasep';
+import { Pix } from '../src/pix';
 import { PixCopyPaste } from '../src/pix-copy-paste';
 import { PixKey } from '../src/pix-key';
 import { PostalTrackCode } from '../src/postal-track-code';
@@ -42,6 +43,7 @@ import {
   pisSchema,
   pixCopyPasteSchema,
   pixKeySchema,
+  pixSchema,
   postalTrackCodeSchema,
   renavamSchema,
   tituloEleitorSchema,
@@ -381,6 +383,13 @@ describe('Standard Schema v1', () => {
         DocClass: PIS,
         validInput: PIS.fake().mask(),
         invalidInput: '00000000000',
+      },
+      {
+        name: 'pixSchema',
+        factory: pixSchema,
+        DocClass: Pix,
+        validInput: validPixCopyPaste,
+        invalidInput: 'invalid-pix',
       },
       {
         name: 'pixCopyPasteSchema',
