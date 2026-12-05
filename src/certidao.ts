@@ -96,6 +96,30 @@ export interface FakeCertidaoOptions {
     termo?: number;
 }
 
+/**
+ * Partes da matrícula, devolvidas por parse()
+ */
+export interface CertidaoParsed {
+    /** Código Nacional da Serventia (cartório), 6 dígitos */
+    cns: string;
+    /** Acervo: 01 (próprio) ou 02 (incorporado) */
+    acervo: string;
+    /** Tipo de serviço (55 = Registro Civil das Pessoas Naturais) */
+    servico: CertidaoServico;
+    /** Ano do registro */
+    ano: string;
+    /** Tipo do livro (1 = nascimento, 2 = casamento, 4 = óbito...) */
+    tipoLivro: CertidaoTipoLivro;
+    /** Número do livro, 5 dígitos */
+    livro: string;
+    /** Número da folha, 3 dígitos */
+    folha: string;
+    /** Número do termo, 7 dígitos */
+    termo: string;
+    /** Os 2 dígitos verificadores */
+    checksum: string;
+}
+
 export class Certidao extends Base {
     protected _mask = '000000 00 00 0000 0 00000 000 0000000 00';
 
@@ -141,6 +165,41 @@ export class Certidao extends Base {
      */
     redact(): string {
         return `****** ** ** ${this._value.slice(10, 14)} * ***** *** ******* **`;
+    }
+
+    /**
+     * parse()
+     * Devolve as partes da matrícula. Os números ficam em texto, com os zeros à esquerda.
+     *
+     * @example
+     * new Certidao('104539 01 55 2013 1 00012 021 0000123 21').parse()
+     * // -> { cns: '104539', acervo: '01', servico: '55', ano: '2013', tipoLivro: '1',
+     * //      livro: '00012', folha: '021', termo: '0000123', checksum: '21' }
+     */
+    parse(): CertidaoParsed {
+        const v = this._value;
+        return {
+            cns: v.slice(0, 6),
+            acervo: v.slice(6, 8),
+            servico: v.slice(8, 10) as CertidaoServico,
+            ano: v.slice(10, 14),
+            tipoLivro: v.slice(14, 15) as CertidaoTipoLivro,
+            livro: v.slice(15, 20),
+            folha: v.slice(20, 23),
+            termo: v.slice(23, 30),
+            checksum: v.slice(30, 32),
+        };
+    }
+
+    /**
+     * parse()
+     * Valida a matrícula e devolve as suas partes. Lança exceção se for inválida.
+     *
+     * @example
+     * Certidao.parse('104539 01 55 2013 1 00012 021 0000123 21').tipoLivro // -> '1'
+     */
+    static parse(value: string): CertidaoParsed {
+        return new Certidao(value).parse();
     }
 
     /**

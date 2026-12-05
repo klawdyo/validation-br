@@ -115,4 +115,26 @@ describe('Certidao', () => {
             expect(cert.redact()).toBe('****** ** ** 2010 * ***** *** ******* **');
         });
     });
+
+    describe('parse', () => {
+        test('devolve as partes da matrícula', () => {
+            const expected = {
+                cns: '104539', acervo: '01', servico: '55', ano: '2013', tipoLivro: '1',
+                livro: '00012', folha: '021', termo: '0000123', checksum: '21',
+            };
+            expect(new Certidao('104539 01 55 2013 1 00012 021 0000123 21').parse()).toEqual(expected);
+            expect(Certidao.parse('10453901552013100012021000012321')).toEqual(expected);
+        });
+
+        test('devolve os dados usados na geração', () => {
+            const parsed = Certidao.generate({ tipoLivro: CertidaoTipoLivro.Obito, ano: 1999, livro: 7 }).parse();
+            expect(parsed.tipoLivro).toBe(CertidaoTipoLivro.Obito);
+            expect(parsed.ano).toBe('1999');
+            expect(parsed.livro).toBe('00007');
+        });
+
+        test('lança exceção para matrícula inválida', () => {
+            expect(() => Certidao.parse('104539 01 55 2013 1 00012 021 0000123 22')).toThrow(InvalidChecksumException);
+        });
+    });
 });
