@@ -64,7 +64,6 @@
 
 import { EmptyValueException, InvalidChecksumException, InvalidFormatException } from './_exceptions/ValidationBRError';
 import { Base } from './base';
-import { clearValue } from './_helpers/utils';
 
 export enum CertidaoTipoLivro {
     Nascimento = '1',
@@ -97,34 +96,66 @@ export interface FakeCertidaoOptions {
     termo?: number;
 }
 
+/**
+ * Partes da matrícula, devolvidas por parse()
+ */
+export interface CertidaoParsed {
+    /** Código Nacional da Serventia (cartório), 6 dígitos */
+    cns: string;
+    /** Acervo: 01 (próprio) ou 02 (incorporado) */
+    acervo: string;
+    /** Tipo de serviço (55 = Registro Civil das Pessoas Naturais) */
+    servico: CertidaoServico;
+    /** Ano do registro */
+    ano: string;
+    /** Tipo do livro (1 = nascimento, 2 = casamento, 4 = óbito...) */
+    tipoLivro: CertidaoTipoLivro;
+    /** Número do livro, 5 dígitos */
+    livro: string;
+    /** Número da folha, 3 dígitos */
+    folha: string;
+    /** Número do termo, 7 dígitos */
+    termo: string;
+    /** Os 2 dígitos verificadores */
+    checksum: string;
+}
+
 export class Certidao extends Base {
     protected _mask = '000000 00 00 0000 0 00000 000 0000000 00';
 
+    /**
+     * Formato aceito: 32 dígitos, só números ou com os grupos da matrícula separados
+     * por espaço, ponto ou hífen (um separador opcional entre cada grupo).
+     * Grupos: cartório (6), acervo (2), serviço (2), ano (4), tipo do livro (1),
+     * livro (5), folha (3), termo (7) e DV (2).
+     * Ex.: `104539 01 55 2013 1 00012 021 0000123 21` ou `104539.01.55.2013.1.00012.021.0000123-21`
+     */
+    private static readonly _pattern =
+        /^\d{6}[ .-]?\d{2}[ .-]?\d{2}[ .-]?\d{4}[ .-]?\d[ .-]?\d{5}[ .-]?\d{3}[ .-]?\d{7}[ .-]?\d{2}$/;
+
     constructor(protected _value: string) {
         super(_value);
-        this.normalize();
 
-        if (!this.validate()) {
+        // O formato é conferido antes de qualquer limpeza, com o valor exatamente como chegou
+        if (!Certidao._matches(this._value)) {
+            throw new InvalidFormatException();
+        }
+
+        this._value = Certidao._normalize(this._value);
+
+        if (!Certidao._check(this._value)) {
             throw new InvalidChecksumException();
         }
     }
 
-    protected normalize(): void {
-        this._value = this._value.replace(/([. -])/g, '');
-    }
-
     /**
-     * Valida se a certidão atual possui o DV correto e tamanho 32
+     * Valida se a certidão atual possui o DV correto.
+     * Como o construtor já rejeita uma certidão inválida, sempre devolve true numa instância.
+     *
+     * @deprecated Use Certidao.isValid(value). Será removido em uma versão futura.
      */
     public validate(): boolean {
-        const certidao = clearValue(this._value, 32, {
-            rejectEmpty: true,
-            rejectIfLonger: true,
-            rejectIfShorter: true,
-            rejectEqualSequence: false, // 32 digits can possibly have sequences, though unlikely to be ALL same.
-        });
-
-        return Certidao.checksum(certidao.substring(0, 30)) === certidao.substring(30, 32);
+        return Certidao.isValid(this._value);
     }
 
     /**
@@ -134,6 +165,54 @@ export class Certidao extends Base {
      */
     redact(): string {
         return `****** ** ** ${this._value.slice(10, 14)} * ***** *** ******* **`;
+    }
+
+    /**
+     * parse()
+     * Devolve as partes da matrícula. Os números ficam em texto, com os zeros à esquerda.
+     *
+     * @example
+     * new Certidao('104539 01 55 2013 1 00012 021 0000123 21').parse()
+     * // -> { cns: '104539', acervo: '01', servico: '55', ano: '2013', tipoLivro: '1',
+     * //      livro: '00012', folha: '021', termo: '0000123', checksum: '21' }
+     */
+    parse(): CertidaoParsed {
+        const v = this._value;
+        return {
+            cns: v.slice(0, 6),
+            acervo: v.slice(6, 8),
+            servico: v.slice(8, 10) as CertidaoServico,
+            ano: v.slice(10, 14),
+            tipoLivro: v.slice(14, 15) as CertidaoTipoLivro,
+            livro: v.slice(15, 20),
+            folha: v.slice(20, 23),
+            termo: v.slice(23, 30),
+            checksum: v.slice(30, 32),
+        };
+    }
+
+    /**
+     * parse()
+     * Valida a matrícula e devolve as suas partes. Lança exceção se for inválida.
+     *
+     * @example
+     * Certidao.parse('104539 01 55 2013 1 00012 021 0000123 21').tipoLivro // -> '1'
+     */
+    static parse(value: string): CertidaoParsed {
+        return new Certidao(value).parse();
+    }
+
+    /**
+     * isValid()
+     * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+     * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+     *
+     * @example
+     * Certidao.isValid('104539 01 55 2013 1 00012 021 0000123 21') // -> true
+     * Certidao.isValid('104539/01/55/2013/1/00012/021/0000123/21') // -> false
+     */
+    static isValid(value: string): boolean {
+        return Certidao._matches(value) && Certidao._check(Certidao._normalize(value));
     }
 
     /**
@@ -183,7 +262,7 @@ export class Certidao extends Base {
     /**
      * Gera uma instância de Certidao válida com dados aleatórios ou específicos
      */
-    public static fake(options: FakeCertidaoOptions = {}): Certidao {
+    public static generate(options: FakeCertidaoOptions = {}): Certidao {
         const pad = (n: number | string, size: number) => n.toString().padStart(size, '0');
 
         const cns = options.cns ? pad(options.cns, 6) : pad(Math.floor(Math.random() * 999999), 6);
@@ -199,5 +278,46 @@ export class Certidao extends Base {
         const dv = Certidao.checksum(base30);
 
         return new Certidao(base30 + dv);
+    }
+
+    /**
+     * @deprecated Use generate(). Será removido em uma versão futura.
+     */
+    public static fake(options: FakeCertidaoOptions = {}): Certidao {
+        return Certidao.generate(options);
+    }
+
+    //
+    //
+    //
+    //
+    //
+    //
+
+    /**
+     * _matches()
+     * Confere se o valor segue o formato da certidão. Não aceita barras nem espaços nas pontas.
+     * Usa a string original, por isso deve rodar antes do _normalize().
+     */
+    private static _matches(value: string): boolean {
+        return typeof value === 'string' && Certidao._pattern.test(value);
+    }
+
+    /**
+     * _normalize()
+     * Remove os espaços, os pontos e os hífens.
+     * Só deve receber um valor que já passou pelo _matches().
+     */
+    private static _normalize(value: string): string {
+        return value.replace(/[ .-]/g, '');
+    }
+
+    /**
+     * _check()
+     * Compara os 2 dígitos verificadores com os calculados.
+     * Recebe a certidão normalizada, com 32 dígitos.
+     */
+    private static _check(value: string): boolean {
+        return Certidao.checksum(value.substring(0, 30)) === value.substring(30, 32);
     }
 }

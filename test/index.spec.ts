@@ -7,6 +7,7 @@ import {
   isNUP17,
   isPhone,
   isPIS,
+  isPix,
   isPixCopyPaste,
   isPixKey,
   isPostalTrackCode,
@@ -16,7 +17,7 @@ import {
   isCAEPF,
   isCEP,
   isCertidao,
-  isCBISinter,
+  isCIB,
   isUF,
   isEmail,
 } from '../src'
@@ -24,7 +25,7 @@ import { Boleto } from '../src/boleto'
 import { CAEPF } from '../src/caepf'
 import { CEP } from '../src/cep'
 import { Certidao } from '../src/certidao'
-import { CBISinter } from '../src/cbi_sinter'
+import { CIB } from '../src/cib'
 
 describe('ValidateBR', () => {
   test('Deve importar isCNH', () => {
@@ -110,7 +111,7 @@ describe('ValidateBR', () => {
   test('Deve importar isPixKey', () => {
     expect(isPixKey).toBeDefined()
 
-    expect(isPixKey('klawdyo@gmail.com')).toBeTruthy()
+    expect(isPixKey('fulano@exemplo.com')).toBeTruthy()
     expect(isPixKey('+5584987654321')).toBeTruthy()
     expect(isPixKey('+558433311454')).toBeTruthy()
     expect(isPixKey('01234567-0123-4567-8900-000000000000')).toBeTruthy()
@@ -124,31 +125,42 @@ describe('ValidateBR', () => {
     
     expect(isPixCopyPaste(pixStone)).toBeTruthy()
     expect(isPixCopyPaste(pixManual)).toBeTruthy()
+    expect(isPixCopyPaste('000201')).toBeFalsy()
+  })
+  test('Deve importar isPix', () => {
+    expect(isPix).toBeDefined()
+    const pixStone = `00020101021226820014br.gov.bcb.pix2560pix.stone.com.br/pix/v2/b411f5c8-e97f-4a18-af0e-fc66491748d7520400005303986540510.005802BR5925DIOGO DA SILVA SANTOS LTD6014RIO DE JANEIRO622905251e3afd7926983f8ffe086cdc16304FF60`;
+    const pixManual = `00020126550014BR.GOV.BCB.PIX0123alexandrepato@gmail.com0206almoco5204000053039865406100.005802BR5914Alexandre Pato6009Ipanguacu61085950800062490511PIXJS76657250300017BR.GOV.BCB.BRCODE01051.0.0630455CF`;
+
+    expect(isPix(pixStone)).toBeTruthy()
+    expect(isPix(pixManual)).toBeTruthy()
+    expect(isPix(` ${pixManual}`)).toBeFalsy()
+    expect(isPix('invalid-pix')).toBeFalsy()
   })
 
   test('Deve importar isBoleto', () => {
     expect(isBoleto).toBeDefined()
-    expect(isBoleto(Boleto.fake().value)).toBeTruthy()
+    expect(isBoleto(Boleto.generate().value)).toBeTruthy()
   })
 
   test('Deve importar isCAEPF', () => {
     expect(isCAEPF).toBeDefined()
-    expect(isCAEPF(CAEPF.fake().value)).toBeTruthy()
+    expect(isCAEPF(CAEPF.generate().value)).toBeTruthy()
   })
 
   test('Deve importar isCEP', () => {
     expect(isCEP).toBeDefined()
-    expect(isCEP(CEP.fake().value)).toBeTruthy()
+    expect(isCEP(CEP.generate().value)).toBeTruthy()
   })
 
   test('Deve importar isCertidao', () => {
     expect(isCertidao).toBeDefined()
-    expect(isCertidao(Certidao.fake().value)).toBeTruthy()
+    expect(isCertidao(Certidao.generate().value)).toBeTruthy()
   })
 
-  test('Deve importar isCBISinter', () => {
-    expect(isCBISinter).toBeDefined()
-    expect(isCBISinter(CBISinter.fake().value)).toBeTruthy()
+  test('Deve importar isCIB', () => {
+    expect(isCIB).toBeDefined()
+    expect(isCIB(CIB.generate().value)).toBeTruthy()
   })
 
   test('Deve importar isUF', () => {
@@ -158,7 +170,7 @@ describe('ValidateBR', () => {
 
   test('Deve importar isEmail', () => {
     expect(isEmail).toBeDefined()
-    expect(isEmail('klawdyo@gmail.com')).toBeTruthy()
+    expect(isEmail('fulano@exemplo.com')).toBeTruthy()
     expect(isEmail('a@__+..+')).toBeFalsy()
   })
 })

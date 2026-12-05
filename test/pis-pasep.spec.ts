@@ -44,9 +44,9 @@ describe('PIS', () => {
     });
   });
 
-  describe('fake', () => {
+  describe('generate', () => {
     test.each([...Array(5)])('deve gerar um fake válido', () => {
-      const result = PIS.fake();
+      const result = PIS.generate();
       expect(result).toBeDefined();
     });
   });

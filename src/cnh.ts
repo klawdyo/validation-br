@@ -58,52 +58,41 @@ import {
   EmptyValueException,
   InvalidChecksumException,
   InvalidFormatException,
+  RepeatedSequenceException,
 } from './_exceptions/ValidationBRError';
 import { Random } from './_helpers/random';
 import { Base } from './base';
 import {
   sumElementsByMultipliers,
   sumToDV,
-  clearValue,
-} from './_helpers/utils';
+  checkRepeatedSequence } from './_helpers/utils';
 
 export class CNH extends Base {
   protected _mask = '000000000-00';
 
-  constructor(value: string) {
-    super(value);
-    this.normalize();
+  /**
+   * 11 dígitos: só números, com hífen antes dos 2 DVs ou também com pontos.
+   * Ex.: `00000000000`, `000000000-00` ou `000.000.000-00`
+   */
+  private static readonly _pattern = /^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$/;
 
-    if (!this.validate()) {
+  constructor(protected _value: string) {
+    super(_value);
+
+    // O formato é conferido antes de qualquer limpeza, com o valor exatamente como chegou
+    if (!CNH._matches(this._value)) {
+      throw new InvalidFormatException();
+    }
+
+    this._value = CNH._normalize(this._value);
+
+    if (checkRepeatedSequence(this._value)) {
+      throw new RepeatedSequenceException();
+    }
+
+    if (!CNH._check(this._value)) {
       throw new InvalidChecksumException();
     }
-  }
-
-  //
-  //
-  //
-  //
-  //
-  //
-
-  protected normalize(): void {
-    this._value = this._value.replace(/[.-]/g, '');
-  }
-
-  /**
-   * validate()
-   * Valida se um número é válido e
-   * retorna uma exceção se não estiver
-   */
-  protected validate(): boolean {
-    const cnh = clearValue(this._value, 11, {
-      rejectEmpty: true,
-      rejectIfLonger: true,
-      rejectIfShorter: true,
-      rejectEqualSequence: true,
-    });
-
-    return CNH.checksum(cnh.substring(0, 9)) === cnh.substring(9, 11);
   }
 
   //
@@ -120,6 +109,19 @@ export class CNH extends Base {
    */
   redact(): string {
     return `******${this._value.slice(6, 9)}-**`;
+  }
+
+  /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+   * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+   *
+   * @example
+   * CNH.isValid('144904359-23') // -> true
+   * CNH.isValid('144 904 359 23') // -> false
+   */
+  static isValid(value: string): boolean {
+    return CNH._matches(value) && CNH._check(CNH._normalize(value));
   }
 
   /**
@@ -152,8 +154,52 @@ export class CNH extends Base {
    * Cria uma instância com um número válido aleatório
    *
    */
-  static fake(): CNH {
+  static generate(): CNH {
     const base = Random.number(9, true);
     return new CNH(`${base}${CNH.checksum(base)}`);
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(): CNH {
+    return CNH.generate();
+  }
+
+  //
+  //
+  //
+  //
+  //
+  //
+
+  /**
+   * _matches()
+   * Confere se o valor segue o formato da CNH. Não aceita espaços nem barras.
+   * Usa a string original, por isso deve rodar antes do _normalize().
+   */
+  private static _matches(value: string): boolean {
+    return typeof value === 'string' && CNH._pattern.test(value);
+  }
+
+  /**
+   * _normalize()
+   * Remove os pontos e o hífen.
+   * Só deve receber um valor que já passou pelo _matches().
+   */
+  private static _normalize(value: string): string {
+    return value.replace(/[.-]/g, '');
+  }
+
+  /**
+   * _check()
+   * Rejeita sequências repetidas e compara o dígito verificador informado com o calculado.
+   * Recebe o valor normalizado, com 11 caracteres.
+   */
+  private static _check(value: string): boolean {
+    return (
+      !checkRepeatedSequence(value) &&
+      CNH.checksum(value.substring(0, 9)) === value.substring(9, 11)
+    );
   }
 }

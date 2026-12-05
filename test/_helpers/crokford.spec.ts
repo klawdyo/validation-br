@@ -1,4 +1,5 @@
 import { Crockford } from '../../src/_helpers/crockford';
+import { CIB } from '../../src/cib';
 
 describe('Crockford', () => {
   describe('normalize()', () => {
@@ -31,7 +32,7 @@ describe('Crockford', () => {
     });
 
     test('Deve lançar erro para caractere proibido U', () => {
-      expect(() => Crockford.normalize('A3U8Z4F')).toThrow('O caractere \'U\' é proibido no padrão CIB/SINTER para evitar palavras obscenas.');
+      expect(() => Crockford.normalize('A3U8Z4F')).toThrow('O caractere \'U\' não pertence ao alfabeto Base 32 de Crockford.');
     });
   });
 
@@ -70,7 +71,7 @@ describe('Crockford', () => {
     });
 
     test('Deve lançar erro para caractere proibido U', () => {
-      expect(() => Crockford.charToInt('U')).toThrow('O caractere \'U\' é proibido no padrão CIB/SINTER para evitar palavras obscenas.');
+      expect(() => Crockford.charToInt('U')).toThrow('O caractere \'U\' não pertence ao alfabeto Base 32 de Crockford.');
     });
   });
 
@@ -89,6 +90,14 @@ describe('Crockford', () => {
 
     test('Deve lançar erro para valor maior que 31', () => {
       expect(() => Crockford.intToChar(32)).toThrow('O valor deve estar entre 0 e 31 para conversão em Base32.');
+    });
+  });
+
+  describe('normalize() com CIB', () => {
+    test('Converte um código digitado à mão antes de validar', () => {
+      expect(CIB.isValid('41dnr4i-j')).toBe(false);
+      expect(Crockford.normalize('41dnr4i-j')).toBe('41DNR41J');
+      expect(CIB.isValid(Crockford.normalize('41dnr4i-j'))).toBe(true);
     });
   });
 

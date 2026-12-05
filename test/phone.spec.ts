@@ -54,31 +54,31 @@ describe('Phone', () => {
     });
   });
 
-  describe('fake', () => {
+  describe('generate', () => {
     test.each([...Array(5)])('Cria um fake', () => {
-      const fake = Phone.fake();
+      const fake = Phone.generate();
       expect(fake).toBeDefined();
     });
 
     test.each([...Array(50)])('Cria um fake com DDD 11', () => {
-      const fake = Phone.fake({ ddd: '11' });
+      const fake = Phone.generate({ ddd: '11' });
       expect(fake).toBeDefined();
       expect(fake.ddd).toBe('11');
     });
 
     test('Cria um fake com DDD inválido', () => {
-      expect(() => Phone.fake({ ddd: '10' })).toThrow();
+      expect(() => Phone.generate({ ddd: '10' })).toThrow();
     });
 
     test.each([...Array(5)])('Cria um fake com isMobile=true', () => {
-      const fake = Phone.fake({ isMobile: true });
+      const fake = Phone.generate({ isMobile: true });
       expect(fake).toBeDefined();
       expect(fake.isMobile).toBeTruthy();
       expect(fake.phone.length).toBe(9);
     });
 
     test.each([...Array(5)])('Cria um fake com isLandline=true', () => {
-      const fake = Phone.fake({ isLandline: true });
+      const fake = Phone.generate({ isLandline: true });
       expect(fake).toBeDefined();
       expect(fake.isMobile).toBeFalsy();
       expect(fake.phone.length).toBe(8);

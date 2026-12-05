@@ -55,10 +55,11 @@
 import ValidationBRError, {
   InvalidChecksumException,
   InvalidFormatException,
+  RepeatedSequenceException,
 } from './_exceptions/ValidationBRError';
 import {
   sumElementsByMultipliers,
-  clearValue,
+  checkRepeatedSequence,
 } from './_helpers/utils';
 
 import { Base } from './base';
@@ -67,44 +68,31 @@ import { Random } from './_helpers/random';
 export class TituloEleitor extends Base {
   protected _mask = '0000.0000.0000';
 
+  /**
+   * Formato aceito: 12 dígitos, só números ou em 3 blocos de 4 separados por espaço
+   * (como no título impresso) ou por ponto. O separador é o mesmo nos dois lugares.
+   * Ex.: `1023 8501 0671`, `1023.8501.0671` ou `102385010671`
+   */
+  private static readonly _pattern = /^(\d{12}|\d{4} \d{4} \d{4}|\d{4}\.\d{4}\.\d{4})$/;
+
   constructor(protected _value: string) {
     super(_value);
-    this.normalize();
-    this.validate();
-  }
 
-  //
-  //
-  //
-  //
-  //
-  //
-
-  protected normalize(): void {
-    this._value = this._value.replace(/([\s.])/g, '');
-  }
-
-  /**
-   * validate()
-   * Valida se um número é válido e
-   * retorna uma exceção se não estiver
-   *
-   * @param {String|Number} value Número a ser validado
-   * @returns {Boolean}
-   */
-  protected validate(): boolean {
-    const titulo = clearValue(this._value, 12, {
-      rejectEmpty: true,
-      rejectIfLonger: true,
-      rejectIfShorter: true,
-      rejectEqualSequence: true,
-    });
-
-    if (TituloEleitor.checksum(titulo.substring(0, 10)) !== titulo.substring(10, 12)) {
-      throw new InvalidChecksumException();
+    // O formato é conferido antes de qualquer limpeza, com o valor exatamente como chegou
+    if (!TituloEleitor._matches(this._value)) {
+      throw new InvalidFormatException();
     }
 
-    return true;
+    this._value = TituloEleitor._normalize(this._value);
+
+    if (checkRepeatedSequence(this._value)) {
+      throw new RepeatedSequenceException();
+    }
+
+    // O checksum() lança 'UF inválida' quando o código da UF passa de 28
+    if (!TituloEleitor._check(this._value)) {
+      throw new InvalidChecksumException();
+    }
   }
 
   //
@@ -124,15 +112,40 @@ export class TituloEleitor extends Base {
   }
 
   /**
-   * fake()
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+   * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+   *
+   * @example
+   * TituloEleitor.isValid('8365 7137 1619') // -> true
+   * TituloEleitor.isValid('8365-7137-1619') // -> false
+   */
+  static isValid(value: string): boolean {
+    // O checksum() lança erro quando o código da UF passa de 28
+    try {
+      return TituloEleitor._matches(value) && TituloEleitor._check(TituloEleitor._normalize(value));
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * generate()
    * Gera um número válido
    *
    * @returns {String}
    */
-  static fake(): TituloEleitor {
+  static generate(): TituloEleitor {
     const num = Random.number(8, true);
     const uf = Random.between(1, 28).toString().padStart(2, '0')
     return new TituloEleitor(`${num}${uf}${TituloEleitor.checksum(num + uf)}`);
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(): TituloEleitor {
+    return TituloEleitor.generate();
   }
 
   /**
@@ -160,5 +173,43 @@ export class TituloEleitor extends Base {
     const dv2 = sum2 % 11 >= 10 ? 0 : sum2 % 11;
 
     return `${dv1}${dv2}`;
+  }
+
+  //
+  //
+  //
+  //
+  //
+  //
+
+  /**
+   * _matches()
+   * Confere se o valor segue o formato do título de eleitor. Não aceita hífen nem barra.
+   * Usa a string original, por isso deve rodar antes do _normalize().
+   */
+  private static _matches(value: string): boolean {
+    return typeof value === 'string' && TituloEleitor._pattern.test(value);
+  }
+
+  /**
+   * _normalize()
+   * Remove os espaços e os pontos.
+   * Só deve receber um valor que já passou pelo _matches().
+   */
+  private static _normalize(value: string): string {
+    return value.replace(/[ .]/g, '');
+  }
+
+  /**
+   * _check()
+   * Rejeita sequências repetidas e compara os dígitos verificadores.
+   * Recebe o título normalizado, com 12 dígitos.
+   * Lança 'UF inválida' se o código da UF (9º e 10º dígitos) passar de 28.
+   */
+  private static _check(value: string): boolean {
+    return (
+      !checkRepeatedSequence(value) &&
+      TituloEleitor.checksum(value.substring(0, 10)) === value.substring(10, 12)
+    );
   }
 }

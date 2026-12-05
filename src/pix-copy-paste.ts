@@ -2,6 +2,10 @@ import { InvalidChecksumException, InvalidFormatException } from './_exceptions/
 import { CRC } from './_helpers/crc';
 import { Base } from './base';
 
+/**
+ * @deprecated Use a classe Pix (validation-br/pix), que valida, lê e gera o Pix copia e cola.
+ * Será removido em uma versão futura.
+ */
 export class PixCopyPaste extends Base {
   protected _mask = null;
 

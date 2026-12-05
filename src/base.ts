@@ -17,22 +17,7 @@ export abstract class Base {
     return this.value;
   }
 
-  //
-  //
-  //
-  //
-  //
-
-  /**
-   * Deve remover apenas pontos e traços.
-   */
-  protected abstract normalize(options?: unknown): void;
-
-  /**
-   * Deve aplicar as regras de validação do dígito verificador do documento
-   */
-  protected abstract validate(options?: unknown): boolean;
-
+ 
   //
   //
   //
@@ -59,6 +44,15 @@ export abstract class Base {
   //
 
   /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção
+   *
+   */
+  static isValid(_value: string): boolean {
+    throw new Error('Should implement on child');
+  }
+
+  /**
    * checksum()
    * Calcula o dígito verificador de um número SEM o dígito incluído
    *
@@ -68,7 +62,16 @@ export abstract class Base {
   }
 
   /**
+   * Deve gerar um valor válido aleatório
+   */
+  static generate(_options?: unknown): unknown {
+    throw new Error('Should implement on child');
+  }
+
+  /**
    * Deve gerar um número fake no padrão
+   *
+   * @deprecated Use generate(). Será removido em uma versão futura.
    */
   static fake(_options?: unknown): unknown {
     throw new Error('Should implement on child');

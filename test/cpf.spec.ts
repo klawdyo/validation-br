@@ -45,9 +45,9 @@ describe('CPF', () => {
     });
   });
 
-  describe('fake', () => {
-    test.each([...Array(5)])('fake() - Gera fakes sem máscara', () => {
-      const cpf = CPF.fake();
+  describe('generate', () => {
+    test.each([...Array(5)])('generate() - Gera fakes sem máscara', () => {
+      const cpf = CPF.generate();
       expect(cpf).toBeDefined();
     });
   });

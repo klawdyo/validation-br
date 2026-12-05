@@ -50,15 +50,15 @@ describe('CEP', () => {
     );
   });
 
-  describe('fake', () => {
+  describe('generate', () => {
     test.each([...Array(5)])('Gera fake válido', () => {
-      const cep = CEP.fake();
+      const cep = CEP.generate();
       expect(cep).toBeDefined();
       expect(cep.value).toHaveLength(8);
     });
 
     test.each([...Array(5)])('Gera fake válido por estado', () => {
-      const cep = CEP.fake({ uf: UF.RN });
+      const cep = CEP.generate({ uf: UF.RN });
       expect(cep).toBeDefined();
       expect(cep.value).toHaveLength(8);
       expect(cep.value >= '59000000').toBeTruthy();

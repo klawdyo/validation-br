@@ -1,4 +1,5 @@
 import { clearValue }  from '../../../src/_helpers/utils';
+import { TooShortException } from '../../../src/_exceptions/ValidationBRError';
 
 describe('clearValue()', () => {
   test('Deve limpar o valor - Strings do Mesmo tamanho', () => {
@@ -74,6 +75,11 @@ describe('clearValue()', () => {
   test('Deve retornar erro se receber um valor com mais caracteres que o máximo', () => {
     expect(clearValue('1234', 4, { rejectIfLonger: true })).toBe('1234')
     expect(() => clearValue('12345', 4, { rejectIfLonger: true })).toThrow()
+  })
+
+  test('Deve retornar erro se receber um valor com menos caracteres que o mínimo', () => {
+    expect(clearValue('1234', 4, { rejectIfShorter: true })).toBe('1234')
+    expect(() => clearValue('123', 4, { rejectIfShorter: true })).toThrow(TooShortException)
   })
 
   test('Deve retornar o mesmo valor inicial', () => {

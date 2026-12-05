@@ -36,8 +36,9 @@
 import {
   InvalidChecksumException,
   InvalidFormatException,
+  RepeatedSequenceException,
 } from './_exceptions/ValidationBRError';
-import { sumElementsByMultipliers, clearValue } from './_helpers/utils';
+import { sumElementsByMultipliers, checkRepeatedSequence } from './_helpers/utils';
 
 import { Base } from './base';
 import { Random } from './_helpers/random';
@@ -45,47 +46,29 @@ import { Random } from './_helpers/random';
 export class Renavam extends Base {
   protected _mask = '0000000000-0';
 
+  /**
+   * 11 dígitos, com ou sem o hífen antes do dígito verificador.
+   * Ex.: `1952519770-3` ou `19525197703`
+   */
+  private static readonly _pattern = /^\d{10}-?\d$/;
+
   constructor(protected _value: string) {
     super(_value);
-    this.normalize();
-    this.validate();
-  }
 
-  //
-  //
-  //
-  //
-  //
-  //
-
-  /**
-   *
-   *
-   *
-   */
-  protected normalize(): void {    
-    this._value = this._value.replace(/([-])/g, '');
-  }
-
-  /**
-   *
-   * Valida se um número é válido e
-   * retorna uma exceção se não estiver
-   *
-   */
-  protected validate(): boolean {
-    const renavam = clearValue(this._value, 11, {
-      rejectEmpty: true,
-      rejectIfLonger: true,
-      rejectIfShorter: true,
-      rejectEqualSequence: true,
-    });    
-
-    if (Renavam.checksum(renavam.substring(0,10)) !== renavam.substring(10, 11)) {
-      throw new InvalidChecksumException();
+    // O formato é conferido antes de qualquer limpeza, com o valor exatamente como chegou
+    if (!Renavam._matches(this._value)) {
+      throw new InvalidFormatException();
     }
 
-    return true;
+    this._value = Renavam._normalize(this._value);
+
+    if (checkRepeatedSequence(this._value)) {
+      throw new RepeatedSequenceException();
+    }
+
+    if (!Renavam._check(this._value)) {
+      throw new InvalidChecksumException();
+    }
   }
 
   //
@@ -105,13 +88,33 @@ export class Renavam extends Base {
   }
 
   /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+   * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+   *
+   * @example
+   * Renavam.isValid('1952519770-3') // -> true
+   * Renavam.isValid('1952519770-4') // -> false
+   */
+  static isValid(value: string): boolean {
+    return Renavam._matches(value) && Renavam._check(Renavam._normalize(value));
+  }
+
+  /**
    *
    * Gera um número válido
    *
    */
-  static fake(): Renavam {
+  static generate(): Renavam {
     const value = Random.number(10, true);
     return new Renavam(`${value}${Renavam.checksum(value)}`);
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(): Renavam {
+    return Renavam.generate();
   }
 
   /**
@@ -129,5 +132,42 @@ export class Renavam extends Base {
     const dv1 = sum1 % 11 >= 10 ? 0 : sum1 % 11;
 
     return `${dv1}`;
+  }
+
+  //
+  //
+  //
+  //
+  //
+  //
+
+  /**
+   * _matches()
+   * Confere se o valor segue o formato do RENAVAM. Não aceita espaços, pontos nem barras.
+   * Usa a string original, por isso deve rodar antes do _normalize().
+   */
+  private static _matches(value: string): boolean {
+    return typeof value === 'string' && Renavam._pattern.test(value);
+  }
+
+  /**
+   * _normalize()
+   * Remove o hífen.
+   * Só deve receber um valor que já passou pelo _matches().
+   */
+  private static _normalize(value: string): string {
+    return value.replace('-', '');
+  }
+
+  /**
+   * _check()
+   * Rejeita sequências repetidas e compara o dígito verificador informado com o calculado.
+   * Recebe o valor normalizado, com 11 caracteres.
+   */
+  private static _check(value: string): boolean {
+    return (
+      !checkRepeatedSequence(value) &&
+      Renavam.checksum(value.substring(0, 10)) === value.substring(10, 11)
+    );
   }
 }

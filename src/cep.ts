@@ -83,52 +83,28 @@ export class CEP extends Base {
     [UF.MS.value]: [['79000000', '79999999']],
   };
 
+  /**
+   * Formato aceito: 8 dígitos, só números, com hífen ou com ponto e hífen.
+   * Ex.: `59000-000`, `59.000-000` ou `59000000`
+   *
+   * @link https://regex101.com/r/uQJuUM/1
+   */
+  private static readonly _pattern = /^(\d{2}\.?\d{3}-|\d{5}-?)\d{3}$/;
+
   constructor(protected _value: string, options?: ValidationOptions) {
     super(_value);
 
-    if (!this.validate(options)) {
+    // O formato é conferido antes de qualquer limpeza, com o valor exatamente como chegou
+    if (!CEP._matches(this._value)) {
       throw new InvalidFormatException();
     }
 
-    this.normalize();
-  }
+    this._value = CEP._normalize(this._value);
 
-  //
-  //
-  //
-  //
-  //
-  //
-
-  /**
-   * 
-   * 
-   * 
-   */
-  protected normalize(): void {
-    this._value = this._value.replace(/[.-]/g, '');
-  }
-
-  /**
-   * validate()
-   * Valida se um número é válido e
-   * retorna uma exceção se não estiver
-   *
-   * @link https://regex101.com/r/uQJuUM/1
-   * 
-   *
-   */
-  protected validate(options?: ValidationOptions): boolean {
-    const rgx = /^(\d{2}\.?\d{3}-|\d{5}-?)\d{3}$/;
-    const isValidFormat = rgx.test(this._value);
-    if (!isValidFormat) return false;
-
-    // Valida se tiver estado
-    if (options?.uf) {
-      return CEP.getUFByCEP(this._value).short === options.uf.short;
+    // Com a opção `uf`, o CEP precisa estar na faixa do estado informado
+    if (!CEP._check(this._value, options)) {
+      throw new InvalidFormatException();
     }
-
-    return true;
   }
 
   /**
@@ -138,6 +114,26 @@ export class CEP extends Base {
    */
   redact(): string {
     return `${this._value.slice(0, 2)}***-***`;
+  }
+
+  /**
+   * isValid()
+   * Diz se um valor é um CEP válido, sem criar uma instância e sem lançar exceção.
+   * Com a opção `uf`, o CEP também precisa estar na faixa do estado.
+   *
+   * @example
+   * CEP.isValid('59650-000') // -> true
+   * CEP.isValid(' 59650-000') // -> false
+   * CEP.isValid('59650-000', { uf: UF.RN }) // -> true
+   * CEP.isValid('59650-000', { uf: UF.SP }) // -> false
+   */
+  static isValid(value: string, options?: ValidationOptions): boolean {
+    // O getUFByCEP() lança erro quando o CEP não está em nenhuma faixa
+    try {
+      return CEP._matches(value) && CEP._check(CEP._normalize(value), options);
+    } catch {
+      return false;
+    }
   }
 
   /**
@@ -153,12 +149,19 @@ export class CEP extends Base {
    * - Deve criar um fake dentro de uma faixa
    *
    */
-  static fake(options: Partial<ValidationOptions> = {}): CEP {
+  static generate(options: Partial<ValidationOptions> = {}): CEP {
     if (options.uf) {
       return CEP.getRandomByUF(options.uf);
     } else {
       return new CEP(Random.number(8, true));
     }
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(options: Partial<ValidationOptions> = {}): CEP {
+    return CEP.generate(options);
   }
 
   //
@@ -207,6 +210,43 @@ export class CEP extends Base {
    */
   static getRangesByUF(uf: UF) {
     return CEP._ranges[uf.value];
+  }
+
+  //
+  //
+  //
+  //
+  //
+  //
+
+  /**
+   * _matches()
+   * Confere se o valor segue o formato do CEP. Não aceita espaços nem barras.
+   * Usa a string original, por isso deve rodar antes do _normalize().
+   */
+  private static _matches(value: string): boolean {
+    return typeof value === 'string' && CEP._pattern.test(value);
+  }
+
+  /**
+   * _normalize()
+   * Remove o ponto e o hífen.
+   * Só deve receber um valor que já passou pelo _matches().
+   */
+  private static _normalize(value: string): string {
+    return value.replace(/[.-]/g, '');
+  }
+
+  /**
+   * _check()
+   * Sem a opção `uf`, todo CEP no formato é aceito. Com ela, o CEP precisa estar
+   * na faixa do estado. Recebe o CEP normalizado, com 8 dígitos.
+   * Lança NotFoundCEPException se o CEP não estiver em nenhuma faixa.
+   */
+  private static _check(value: string, options?: ValidationOptions): boolean {
+    if (!options?.uf) return true;
+
+    return CEP.getUFByCEP(value).short === options.uf.short;
   }
 }
 

@@ -70,10 +70,11 @@ import {
   EmptyValueException,
   InvalidChecksumException,
   InvalidFormatException,
+  RepeatedSequenceException,
 } from './_exceptions/ValidationBRError';
 import { Random } from './_helpers/random';
 import { Base } from './base';
-import { sumElementsByMultipliers, clearValue } from './_helpers/utils';
+import { sumElementsByMultipliers, checkRepeatedSequence } from './_helpers/utils';
 
 export class CAEPF extends Base {
   protected _mask = '000.000.000/000-00';
@@ -83,39 +84,29 @@ export class CAEPF extends Base {
   private static readonly dv1Weights = [6, 7, 8, 9, 2, 3, 4, 5, 6, 7, 8, 9];
   private static readonly dv2Weights = [5, 6, 7, 8, 9, 2, 3, 4, 5, 6, 7, 8, 9];
 
+  /**
+   * 14 dígitos, com ou sem os pontos, a barra e o hífen da máscara.
+   * Ex.: `293.422.600/001-70` ou `29342260000170`
+   */
+  private static readonly _pattern = /^\d{3}\.?\d{3}\.?\d{3}\/?\d{3}-?\d{2}$/;
+
   constructor(protected _value: string) {
     super(_value);
-    this.normalize();
 
-    if (!this.validate()) {
+    // O formato é conferido antes de qualquer limpeza, com o valor exatamente como chegou
+    if (!CAEPF._matches(this._value)) {
+      throw new InvalidFormatException();
+    }
+
+    this._value = CAEPF._normalize(this._value);
+
+    if (checkRepeatedSequence(this._value)) {
+      throw new RepeatedSequenceException();
+    }
+
+    if (!CAEPF._check(this._value)) {
       throw new InvalidChecksumException();
     }
-  }
-
-  //
-  //
-  //
-  //
-  //
-
-  protected normalize(): void {
-    this._value = this._value.replace(/[/.-]/g, '');
-  }
-
-  /**
-   * validate()
-   * Valida se um número é válido e
-   * retorna uma exceção se não estiver
-   */
-  protected validate(): boolean {
-    const caepf = clearValue(this._value, 14, {
-      rejectEmpty: true,
-      rejectIfLonger: true,
-      rejectIfShorter: true,
-      rejectEqualSequence: true,
-    });
-
-    return CAEPF.checksum(caepf.substring(0, 12)) === caepf.substring(12, 14);
   }
 
   //
@@ -130,6 +121,19 @@ export class CAEPF extends Base {
    */
   redact(): string {
     return `***.${this._value.slice(3, 6)}.${this._value.slice(6, 9)}/***-**`;
+  }
+
+  /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+   * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+   *
+   * @example
+   * CAEPF.isValid('411.422.600/001-01') // -> true
+   * CAEPF.isValid('411.422.600/001-02') // -> false
+   */
+  static isValid(value: string): boolean {
+    return CAEPF._matches(value) && CAEPF._check(CAEPF._normalize(value));
   }
 
   /**
@@ -156,8 +160,52 @@ export class CAEPF extends Base {
    *
    *
    */
-  static fake(): CAEPF {
+  static generate(): CAEPF {
     const base = Random.number(12, true);
     return new CAEPF(`${base}${CAEPF.checksum(base)}`);
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(): CAEPF {
+    return CAEPF.generate();
+  }
+
+  //
+  //
+  //
+  //
+  //
+  //
+
+  /**
+   * _matches()
+   * Confere se o valor segue o formato do CAEPF. Não aceita espaços.
+   * Usa a string original, por isso deve rodar antes do _normalize().
+   */
+  private static _matches(value: string): boolean {
+    return typeof value === 'string' && CAEPF._pattern.test(value);
+  }
+
+  /**
+   * _normalize()
+   * Remove os pontos, a barra e o hífen.
+   * Só deve receber um valor que já passou pelo _matches().
+   */
+  private static _normalize(value: string): string {
+    return value.replace(/[./-]/g, '');
+  }
+
+  /**
+   * _check()
+   * Rejeita sequências repetidas e compara o dígito verificador informado com o calculado.
+   * Recebe o valor normalizado, com 14 caracteres.
+   */
+  private static _check(value: string): boolean {
+    return (
+      !checkRepeatedSequence(value) &&
+      CAEPF.checksum(value.substring(0, 12)) === value.substring(12, 14)
+    );
   }
 }

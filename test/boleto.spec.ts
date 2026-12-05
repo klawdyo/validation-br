@@ -3,7 +3,7 @@ import { Boleto } from '../src/boleto';
 describe('Boleto', () => {
   describe('constructor', () => {
     test.each([...Array(10)])('deve estar definido a partir da linha digitável', () => {
-      const boleto = Boleto.fake();
+      const boleto = Boleto.generate();
       const boletoFromLine = new Boleto(boleto.toString());
 
       expect(boletoFromLine).toBeDefined();
@@ -11,7 +11,7 @@ describe('Boleto', () => {
     });
 
     test.each([...Array(10)])('deve estar definido a partir do código de barras', () => {
-      const boleto = Boleto.fake();
+      const boleto = Boleto.generate();
       const boletoFromBarcode = new Boleto(boleto.toBarcode());
 
       expect(boletoFromBarcode).toBeDefined();
@@ -19,7 +19,7 @@ describe('Boleto', () => {
     });
 
     test('deve aceitar a linha digitável com pontos e espaços (mascarada)', () => {
-      const boleto = Boleto.fake();
+      const boleto = Boleto.generate();
       const masked = boleto.mask();
 
       expect(new Boleto(masked).toString()).toBe(boleto.toString());
@@ -38,35 +38,35 @@ describe('Boleto', () => {
     });
 
     test('deve lançar erro quando o DV geral do código de barras estiver errado', () => {
-      const barcode = Boleto.fake().toBarcode();
+      const barcode = Boleto.generate().toBarcode();
       const wrongChecksum = barcode.substring(0, 4) + String((+barcode[4] + 1) % 10) + barcode.substring(5);
 
       expect(() => new Boleto(wrongChecksum)).toThrow();
     });
 
     test('deve lançar erro quando o DV do 1º campo da linha digitável estiver errado', () => {
-      const line = Boleto.fake().toString();
+      const line = Boleto.generate().toString();
       const wrongChecksum = line.substring(0, 9) + String((+line[9] + 1) % 10) + line.substring(10);
 
       expect(() => new Boleto(wrongChecksum)).toThrow();
     });
 
     test('deve lançar erro quando o DV do 2º campo da linha digitável estiver errado', () => {
-      const line = Boleto.fake().toString();
+      const line = Boleto.generate().toString();
       const wrongChecksum = line.substring(0, 20) + String((+line[20] + 1) % 10) + line.substring(21);
 
       expect(() => new Boleto(wrongChecksum)).toThrow();
     });
 
     test('deve lançar erro quando o DV do 3º campo da linha digitável estiver errado', () => {
-      const line = Boleto.fake().toString();
+      const line = Boleto.generate().toString();
       const wrongChecksum = line.substring(0, 31) + String((+line[31] + 1) % 10) + line.substring(32);
 
       expect(() => new Boleto(wrongChecksum)).toThrow();
     });
 
     test('deve lançar erro quando o DV geral (campo 4) da linha digitável estiver errado', () => {
-      const line = Boleto.fake().toString();
+      const line = Boleto.generate().toString();
       const wrongChecksum = line.substring(0, 32) + String((+line[32] + 1) % 10) + line.substring(33);
 
       expect(() => new Boleto(wrongChecksum)).toThrow();
@@ -75,7 +75,7 @@ describe('Boleto', () => {
 
   describe('toBarcode / toString', () => {
     test('a conversão entre linha digitável e código de barras deve ser reversível', () => {
-      const boleto = Boleto.fake();
+      const boleto = Boleto.generate();
       const barcode = boleto.toBarcode();
       const line = boleto.toString();
 
@@ -86,7 +86,7 @@ describe('Boleto', () => {
 
   describe('mask', () => {
     test('deve mascarar a linha digitável no formato 00000.00000 00000.000000 00000.000000 0 00000000000000', () => {
-      const boleto = Boleto.fake();
+      const boleto = Boleto.generate();
 
       expect(boleto.mask()).toMatch(
         /^\d{5}\.\d{5} \d{5}\.\d{6} \d{5}\.\d{6} \d \d{14}$/
@@ -97,7 +97,7 @@ describe('Boleto', () => {
 
   describe('bank / amount / expiresAt / freeField', () => {
     test('deve expor os campos comuns corretamente', () => {
-      const boleto = Boleto.fake({ bank: '001', amount: 123.45 });
+      const boleto = Boleto.generate({ bank: '001', amount: 123.45 });
 
       expect(boleto.bank).toBe('001');
       expect(boleto.amount).toBe(123.45);
@@ -105,7 +105,7 @@ describe('Boleto', () => {
     });
 
     test('deve devolver expiresAt como null quando o fator de vencimento for "0000"', () => {
-      const barcode = Boleto.fake().toBarcode();
+      const barcode = Boleto.generate().toBarcode();
       const withoutExpiration = `${barcode.substring(0, 5)}0000${barcode.substring(9, 19)}${barcode.substring(19)}`;
       const generalChecksum = Boleto.checksum(
         withoutExpiration.substring(0, 4) + withoutExpiration.substring(5)
@@ -120,7 +120,7 @@ describe('Boleto', () => {
       // em detalhe em test/_helpers/expiration-factor.spec.ts; aqui só confirmamos
       // que o Boleto está de fato usando o ExpirationFactor.
       const expiresAt = new Date('2024-01-15T00:00:00.000Z');
-      const boleto = Boleto.fake({ expiresAt });
+      const boleto = Boleto.generate({ expiresAt });
 
       expect(boleto.expiresAt?.toISOString().substring(0, 10)).toBe('2024-01-15');
     });
@@ -128,7 +128,7 @@ describe('Boleto', () => {
 
   describe('fromBarcode', () => {
     test('deve ser equivalente a chamar o construtor com o código de barras', () => {
-      const barcode = Boleto.fake().toBarcode();
+      const barcode = Boleto.generate().toBarcode();
 
       expect(Boleto.fromBarcode(barcode).toBarcode()).toBe(barcode);
     });
@@ -136,7 +136,7 @@ describe('Boleto', () => {
 
   describe('checksum', () => {
     test('deve calcular o DV geral a partir dos 43 dígitos sem o DV', () => {
-      const barcode = Boleto.fake().toBarcode();
+      const barcode = Boleto.generate().toBarcode();
       const body = barcode.substring(0, 4) + barcode.substring(5);
 
       expect(Boleto.checksum(body)).toBe(barcode.substring(4, 5));
@@ -153,9 +153,9 @@ describe('Boleto', () => {
     });
   });
 
-  describe('fake', () => {
+  describe('generate', () => {
     test.each([...Array(10)])('deve gerar um boleto válido', () => {
-      const boleto = Boleto.fake();
+      const boleto = Boleto.generate();
 
       expect(boleto).toBeDefined();
       expect(boleto.toString()).toHaveLength(47);
@@ -163,16 +163,16 @@ describe('Boleto', () => {
     });
 
     test('deve aceitar banco fixo', () => {
-      expect(Boleto.fake({ bank: '341' }).bank).toBe('341');
+      expect(Boleto.generate({ bank: '341' }).bank).toBe('341');
     });
 
     test('deve aceitar valor fixo', () => {
-      expect(Boleto.fake({ amount: 1500.5 }).amount).toBe(1500.5);
+      expect(Boleto.generate({ amount: 1500.5 }).amount).toBe(1500.5);
     });
   });
 
   // Exemplos reais, extraídos de suítes de teste de outras bibliotecas de
-  // boleto open source (não gerados por Boleto.fake()), para validar o
+  // boleto open source (não gerados por Boleto.generate()), para validar o
   // Módulo 10, o Módulo 11 e a conversão entre formatos com dados de bancos
   // e décadas diferentes.
   describe('exemplos reais', () => {
@@ -247,6 +247,36 @@ describe('Boleto', () => {
 
       expect(new Boleto(linha).redact()).toBe(expected);
       expect(new Boleto(barcode).redact()).toBe(expected);
+    });
+  });
+
+  describe('parse', () => {
+    test('devolve as partes do boleto, da linha digitável e do código de barras', () => {
+      const expiresAt = new Date('2026-12-25T00:00:00.000Z');
+      const boleto = Boleto.generate({ bank: '341', amount: 1234.56, expiresAt });
+      const line = boleto.toString();
+      const parsed = boleto.parse();
+
+      expect(parsed.bank).toBe('341');
+      expect(parsed.currency).toBe('9');
+      expect(parsed.amount).toBe(1234.56);
+      expect(parsed.expiresAt?.toISOString().substring(0, 10)).toBe('2026-12-25');
+      expect(parsed.expirationFactor).toHaveLength(4);
+      expect(parsed.freeField).toBe(boleto.freeField);
+      expect(parsed.checksums).toEqual({
+        field1: line[9],
+        field2: line[20],
+        field3: line[31],
+        general: line[32],
+      });
+      expect(parsed.barcode).toBe(boleto.toBarcode());
+      expect(parsed.linhaDigitavel).toBe(line);
+      expect(Boleto.parse(boleto.toBarcode())).toEqual(parsed);
+      expect(Boleto.parse(boleto.mask())).toEqual(parsed);
+    });
+
+    test('lança exceção para boleto inválido', () => {
+      expect(() => Boleto.parse('123')).toThrow();
     });
   });
 });

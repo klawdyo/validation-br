@@ -1,4 +1,4 @@
-import ValidationBRError, { EmptyValueException } from './_exceptions/ValidationBRError';
+import ValidationBRError, { InvalidFormatException } from './_exceptions/ValidationBRError';
 import { Random } from './_helpers/random';
 import { Base } from './base';
 
@@ -44,22 +44,19 @@ export class UF extends Base {
   constructor(uf: string);
   constructor(ufItem: UFItem);
   constructor(data: string | UFItem) {
-    if (!data) throw new EmptyValueException();
-
     const isString = typeof data === 'string';
-    super(isString ? data : data.short);
+    const short = isString ? data : data?.short;
+    super(short);
 
-    if (isString) {
-      this._value = data;
-      this.normalize();
-      this.validate();
-      this._ufItem = UF.find(this._value);
-    } else {
-      this._value = data.short;
-      this.normalize();
-      this.validate();
-      this._ufItem = data;
+    // O formato é conferido antes de qualquer limpeza, com o valor exatamente como chegou
+    if (!UF._matches(short)) {
+      throw new InvalidFormatException();
     }
+
+    this._value = UF._normalize(short);
+
+    // Com texto, a sigla precisa existir na lista (find() lança NotFoundUFException)
+    this._ufItem = isString ? UF.find(this._value) : (data as UFItem);
   }
 
   //
@@ -108,6 +105,23 @@ export class UF extends Base {
     return '**';
   }
 
+  /**
+   * isValid()
+   * Diz se um valor é a sigla de uma UF, sem criar uma instância e sem lançar exceção.
+   *
+   * @example
+   * UF.isValid('RN') // -> true
+   * UF.isValid('rn') // -> true
+   * UF.isValid('XX') // -> false
+   * UF.isValid(' RN') // -> false
+   */
+  static isValid(value: string): boolean {
+    if (!UF._matches(value)) return false;
+
+    const short = UF._normalize(value);
+    return UF._values.some((uf) => uf.short === short);
+  }
+
   //
   //
   //
@@ -118,17 +132,31 @@ export class UF extends Base {
    * 
    * 
    */
-  protected normalize(): void {
-    this._value = this._value.toLocaleUpperCase();
+  /**
+   * Formato aceito: 2 letras. A flag `i` aceita minúsculas. Não aceita espaços.
+   */
+  private static readonly _pattern = /^[a-z]{2}$/i;
+
+  /**
+   * _matches()
+   * Confere se o valor tem 2 letras. Usa a string original, por isso deve rodar antes do _normalize().
+   */
+  private static _matches(value: string): boolean {
+    return typeof value === 'string' && UF._pattern.test(value);
+  }
+
+  /**
+   * _normalize()
+   * Converte para maiúsculas. Só deve receber um valor que já passou pelo _matches().
+   */
+  private static _normalize(value: string): string {
+    return value.toUpperCase();
   }
 
   /**
    * 
    * 
    */
-  protected validate(): boolean {
-    return /^[a-z]{2}$/i.test(this._value);
-  }
 
   //
   //
@@ -271,6 +299,14 @@ export class UF extends Base {
   static getRandom(): UF {
     const random = Random.fromArray<UFItem>(UF._values);
     return new UF(random);
+  }
+
+  /**
+   * generate()
+   * Gera uma UF aleatória. É o mesmo que getRandom(), com o nome usado nas outras classes.
+   */
+  static generate(): UF {
+    return UF.getRandom();
   }
 }
 

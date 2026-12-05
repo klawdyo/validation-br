@@ -1,7 +1,6 @@
 import type { StandardSchemaV1 as OfficialStandardSchemaV1 } from '@standard-schema/spec';
 import { expectTypeOf } from 'vitest';
 import ValidationBRError, {
-  EmptyValueException,
   InvalidChecksumException,
   InvalidFormatException,
 } from '../src/_exceptions/ValidationBRError';
@@ -9,9 +8,9 @@ import { Base } from '../src/base';
 import { Boleto } from '../src/boleto';
 import { CAEPF } from '../src/caepf';
 import { CarPlate } from '../src/carplate';
-import { CBISinter } from '../src/cbi_sinter';
 import { CEP } from '../src/cep';
 import { Certidao } from '../src/certidao';
+import { CIB } from '../src/cib';
 import { CNH } from '../src/cnh';
 import { CNPJ } from '../src/cnpj';
 import { CPF } from '../src/cpf';
@@ -20,6 +19,7 @@ import { JudicialProcess } from '../src/judicial-process';
 import { NUP17 } from '../src/nup17';
 import { Phone } from '../src/phone';
 import { PIS } from '../src/pis-pasep';
+import { Pix } from '../src/pix';
 import { PixCopyPaste } from '../src/pix-copy-paste';
 import { PixKey } from '../src/pix-key';
 import { PostalTrackCode } from '../src/postal-track-code';
@@ -28,9 +28,9 @@ import {
   boletoSchema,
   caepfSchema,
   carPlateSchema,
-  cbiSinterSchema,
   cepSchema,
   certidaoSchema,
+  cibSchema,
   cnhSchema,
   cnpjSchema,
   cpfSchema,
@@ -42,6 +42,7 @@ import {
   pisSchema,
   pixCopyPasteSchema,
   pixKeySchema,
+  pixSchema,
   postalTrackCodeSchema,
   renavamSchema,
   tituloEleitorSchema,
@@ -92,9 +93,10 @@ describe('Standard Schema v1', () => {
     test('deve retornar a mensagem original da ValidationBRError quando não houver mensagem customizada', () => {
       const schema = createSchema(CPF);
 
+      // Vazio é formato inválido, como no CIB
       const emptyResult = schema['~standard'].validate('');
       expect(emptyResult).toEqual({
-        issues: [{ message: new EmptyValueException().message }],
+        issues: [{ message: new InvalidFormatException().message }],
       });
 
       const invalidDvResult = schema['~standard'].validate('906.259.666-52');
@@ -115,7 +117,7 @@ describe('Standard Schema v1', () => {
     test('deve aceitar mensagem customizada como função recebendo ValidationBRError', () => {
       const schema = createSchema(CPF, {
         message: (error) =>
-          error instanceof EmptyValueException
+          error instanceof InvalidFormatException
             ? 'Informe o CPF'
             : `Erro no CPF: ${error.message}`,
       });
@@ -288,99 +290,106 @@ describe('Standard Schema v1', () => {
         name: 'boletoSchema',
         factory: boletoSchema,
         DocClass: Boleto,
-        validInput: Boleto.fake().mask(),
+        validInput: Boleto.generate().mask(),
         invalidInput: '123',
       },
       {
         name: 'caepfSchema',
         factory: caepfSchema,
         DocClass: CAEPF,
-        validInput: CAEPF.fake().mask(),
+        validInput: CAEPF.generate().mask(),
         invalidInput: '00000000000000',
       },
       {
         name: 'carPlateSchema',
         factory: carPlateSchema,
         DocClass: CarPlate,
-        validInput: CarPlate.fake().mask(),
+        validInput: CarPlate.generate().mask(),
         invalidInput: '1234',
       },
       {
-        name: 'cbiSinterSchema',
-        factory: cbiSinterSchema,
-        DocClass: CBISinter,
-        validInput: CBISinter.fake().mask(),
+        name: 'cibSchema',
+        factory: cibSchema,
+        DocClass: CIB,
+        validInput: CIB.generate().mask(),
         invalidInput: 'INVALIDO',
       },
       {
         name: 'cepSchema',
         factory: cepSchema,
         DocClass: CEP,
-        validInput: CEP.fake().mask(),
+        validInput: CEP.generate().mask(),
         invalidInput: '00000',
       },
       {
         name: 'certidaoSchema',
         factory: certidaoSchema,
         DocClass: Certidao,
-        validInput: Certidao.fake().mask(),
+        validInput: Certidao.generate().mask(),
         invalidInput: '123',
       },
       {
         name: 'cnhSchema',
         factory: cnhSchema,
         DocClass: CNH,
-        validInput: CNH.fake().mask(),
+        validInput: CNH.generate().mask(),
         invalidInput: '00000000000',
       },
       {
         name: 'cnpjSchema',
         factory: cnpjSchema,
         DocClass: CNPJ,
-        validInput: CNPJ.fake().mask(),
+        validInput: CNPJ.generate().mask(),
         invalidInput: '00000000000000',
       },
       {
         name: 'cpfSchema',
         factory: cpfSchema,
         DocClass: CPF,
-        validInput: CPF.fake().mask(),
+        validInput: CPF.generate().mask(),
         invalidInput: '00000000000',
       },
       {
         name: 'emailSchema',
         factory: emailSchema,
         DocClass: Email,
-        validInput: Email.fake().value,
+        validInput: Email.generate().value,
         invalidInput: 'not-an-email',
       },
       {
         name: 'judicialProcessSchema',
         factory: judicialProcessSchema,
         DocClass: JudicialProcess,
-        validInput: JudicialProcess.fake().mask(),
+        validInput: JudicialProcess.generate().mask(),
         invalidInput: '123',
       },
       {
         name: 'nup17Schema',
         factory: nup17Schema,
         DocClass: NUP17,
-        validInput: NUP17.fake().mask(),
+        validInput: NUP17.generate().mask(),
         invalidInput: '123',
       },
       {
         name: 'phoneSchema',
         factory: phoneSchema,
         DocClass: Phone,
-        validInput: Phone.fake().mask(),
+        validInput: Phone.generate().mask(),
         invalidInput: '123',
       },
       {
         name: 'pisSchema',
         factory: pisSchema,
         DocClass: PIS,
-        validInput: PIS.fake().mask(),
+        validInput: PIS.generate().mask(),
         invalidInput: '00000000000',
+      },
+      {
+        name: 'pixSchema',
+        factory: pixSchema,
+        DocClass: Pix,
+        validInput: validPixCopyPaste,
+        invalidInput: 'invalid-pix',
       },
       {
         name: 'pixCopyPasteSchema',
@@ -393,28 +402,28 @@ describe('Standard Schema v1', () => {
         name: 'pixKeySchema',
         factory: pixKeySchema,
         DocClass: PixKey,
-        validInput: PixKey.fake().value,
+        validInput: PixKey.generate().value,
         invalidInput: 'invalid-key',
       },
       {
         name: 'postalTrackCodeSchema',
         factory: postalTrackCodeSchema,
         DocClass: PostalTrackCode,
-        validInput: PostalTrackCode.fake().value,
+        validInput: PostalTrackCode.generate().value,
         invalidInput: 'INVALID',
       },
       {
         name: 'renavamSchema',
         factory: renavamSchema,
         DocClass: Renavam,
-        validInput: Renavam.fake().mask(),
+        validInput: Renavam.generate().mask(),
         invalidInput: '00000000000',
       },
       {
         name: 'tituloEleitorSchema',
         factory: tituloEleitorSchema,
         DocClass: TituloEleitor,
-        validInput: TituloEleitor.fake().mask(),
+        validInput: TituloEleitor.generate().mask(),
         invalidInput: '000000000000',
       },
       {
@@ -428,7 +437,7 @@ describe('Standard Schema v1', () => {
         name: 'uuidSchema',
         factory: uuidSchema,
         DocClass: UUID,
-        validInput: UUID.fake().value,
+        validInput: UUID.generate().value,
         invalidInput: 'not-a-uuid',
       },
     ];

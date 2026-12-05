@@ -107,16 +107,31 @@ export class Boleto extends Base {
   private _amount!: string;
   private _freeField!: string;
 
+  /**
+   * Formatos aceitos:
+   * - código de barras: 44 dígitos, sem separadores;
+   * - linha digitável: 47 dígitos, só números ou com o ponto no meio dos campos 1, 2 e 3
+   *   e os espaços entre os campos, como no padrão da FEBRABAN.
+   * Ex.: `23793.38128 60007.827136 95000.063305 9 75520000370000`
+   */
+  private static readonly _pattern =
+    /^(\d{44}|\d{5}\.?\d{5} ?\d{5}\.?\d{6} ?\d{5}\.?\d{6} ?\d ?\d{14})$/;
+
   constructor(protected _value: string) {
     super(_value);
 
-    this.normalize();
+    // O formato é conferido antes de qualquer limpeza, com o valor exatamente como chegou
+    if (!Boleto._matches(this._value)) {
+      throw new InvalidFormatException();
+    }
 
-    if (!this.validate()) {
+    this._value = Boleto._normalize(this._value);
+
+    if (!Boleto._check(this._value)) {
       throw new InvalidChecksumException();
     }
 
-    this.parse();
+    this._fill();
   }
 
   /**
@@ -170,27 +185,41 @@ export class Boleto extends Base {
   //
   //
 
-  protected normalize(): void {
-    this._value = this._value.replace(/\D/g, '');
+  /**
+   * _matches()
+   * Confere se o valor é um código de barras ou uma linha digitável no formato aceito.
+   * Não aceita letras, espaços nas pontas nem separadores fora do lugar.
+   * Usa a string original, por isso deve rodar antes do _normalize().
+   */
+  private static _matches(value: string): boolean {
+    return typeof value === 'string' && Boleto._pattern.test(value);
   }
 
   /**
-   * validate()
-   * Identifica se o valor é uma linha digitável (47) ou um código de barras (44)
-   * e delega para a validação específica de cada formato.
+   * _normalize()
+   * Remove os pontos e os espaços da linha digitável.
+   * Só deve receber um valor que já passou pelo _matches().
    */
-  protected validate(): boolean {
-    if (this._value.length === 47) return this.validateLinhaDigitavel(this._value);
-    if (this._value.length === 44) return this.validateBarcode(this._value);
+  private static _normalize(value: string): string {
+    return value.replace(/[. ]/g, '');
+  }
 
-    throw new InvalidFormatException();
+  /**
+   * _check()
+   * Identifica se o valor é uma linha digitável (47) ou um código de barras (44)
+   * e confere os dígitos verificadores de cada formato.
+   */
+  private static _check(value: string): boolean {
+    if (value.length === 47) return Boleto._checkLinhaDigitavel(value);
+
+    return Boleto._checkBarcode(value);
   }
 
   /**
    * Valida um código de barras (44 dígitos): recalcula o DV geral (Módulo 11)
    * sobre os outros 43 dígitos e compara com o DV informado.
    */
-  private validateBarcode(value: string): boolean {
+  private static _checkBarcode(value: string): boolean {
     const bank = value.substring(0, 3);
     const currency = value.substring(3, 4);
     const generalChecksum = value.substring(4, 5);
@@ -208,7 +237,7 @@ export class Boleto extends Base {
    * um dos 3 campos e, a partir deles, o DV geral (Módulo 11), comparando ambos
    * com os dígitos informados.
    */
-  private validateLinhaDigitavel(value: string): boolean {
+  private static _checkLinhaDigitavel(value: string): boolean {
     const field1Body = value.substring(0, 9);
     const field1Checksum = value.substring(9, 10);
     const field2Body = value.substring(10, 20);
@@ -236,7 +265,7 @@ export class Boleto extends Base {
    * Preenche os campos comuns a partir do valor já validado, convertendo para
    * o código de barras quando o valor recebido for uma linha digitável.
    */
-  private parse(): void {
+  private _fill(): void {
     const barcode = this.toBarcode();
 
     this._bank = barcode.substring(0, 3);
@@ -252,6 +281,47 @@ export class Boleto extends Base {
   //
   //
   //
+
+  /**
+   * parse()
+   * Devolve as partes do boleto: banco, moeda, valor, vencimento, campo livre e
+   * os dígitos verificadores, além do código de barras e da linha digitável.
+   *
+   * @example
+   * new Boleto('23793.38128 60007.827136 95000.063305 9 75520000370000').parse()
+   * // -> { bank: '237', currency: '9', amount: 3700, expiresAt: Date, ... }
+   */
+  parse(): BoletoParsed {
+    const linhaDigitavel = this.toString();
+
+    return {
+      bank: this._bank,
+      currency: linhaDigitavel.substring(3, 4),
+      amount: this.amount,
+      expirationFactor: this._expirationFactor,
+      expiresAt: this.expiresAt,
+      freeField: this._freeField,
+      checksums: {
+        field1: linhaDigitavel.substring(9, 10),
+        field2: linhaDigitavel.substring(20, 21),
+        field3: linhaDigitavel.substring(31, 32),
+        general: this._generalChecksum,
+      },
+      barcode: this.toBarcode(),
+      linhaDigitavel,
+    };
+  }
+
+  /**
+   * parse()
+   * Valida o boleto e devolve as suas partes. Lança exceção se for inválido.
+   *
+   * @example
+   * Boleto.parse('23793.38128 60007.827136 95000.063305 9 75520000370000').bank // -> '237'
+   */
+  static parse(value: string): BoletoParsed {
+    return new Boleto(value).parse();
+  }
 
   /**
    * Devolve sempre o código de barras (44 dígitos), independentemente do
@@ -299,6 +369,19 @@ export class Boleto extends Base {
   }
 
   /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+   * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+   *
+   * @example
+   * Boleto.isValid('23793.38128 60007.827136 95000.063305 9 75520000370000') // -> true
+   * Boleto.isValid('23793-38128 60007-827136 95000-063305 9 75520000370000') // -> false
+   */
+  static isValid(value: string): boolean {
+    return Boleto._matches(value) && Boleto._check(Boleto._normalize(value));
+  }
+
+  /**
    * checksum()
    * Calcula o DV geral (Módulo 11) a partir dos 43 dígitos do código de
    * barras SEM o DV geral (banco + moeda + fator de vencimento + valor + campo livre)
@@ -313,9 +396,9 @@ export class Boleto extends Base {
   }
 
   /**
-   * Gera um boleto fake válido
+   * Gera um boleto válido aleatório
    */
-  static fake(options: Partial<FakeBoletoOptions> = {}): Boleto {
+  static generate(options: Partial<FakeBoletoOptions> = {}): Boleto {
     const bank = options.bank ?? Random.number(3, true);
     const currency = '9';
     const expirationFactor = options.expiresAt
@@ -334,6 +417,13 @@ export class Boleto extends Base {
     const barcode = `${bank}${currency}${generalChecksum}${expirationFactor}${amount}${freeField}`;
 
     return new Boleto(Boleto.barcodeToLinhaDigitavel(barcode));
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(options: Partial<FakeBoletoOptions> = {}): Boleto {
+    return Boleto.generate(options);
   }
 
   // ////////////////////////////////////////////
@@ -407,6 +497,30 @@ export class Boleto extends Base {
     return String(rest === 0 ? 0 : 10 - rest);
   }
 
+}
+
+/**
+ * Partes de um boleto, devolvidas por parse()
+ */
+export interface BoletoParsed {
+  /** Código do banco emissor (3 dígitos) */
+  bank: string;
+  /** Código da moeda: sempre "9" (Real) */
+  currency: string;
+  /** Valor em reais */
+  amount: number;
+  /** Fator de vencimento (4 dígitos). "0000" quando não há vencimento */
+  expirationFactor: string;
+  /** Data de vencimento, ou null se o boleto não tiver vencimento */
+  expiresAt: Date | null;
+  /** Campo livre (25 dígitos), definido por cada banco */
+  freeField: string;
+  /** Dígitos verificadores: dos campos 1, 2 e 3 da linha digitável (módulo 10) e o geral (módulo 11) */
+  checksums: { field1: string; field2: string; field3: string; general: string };
+  /** Código de barras (44 dígitos) */
+  barcode: string;
+  /** Linha digitável (47 dígitos, sem máscara) */
+  linhaDigitavel: string;
 }
 
 interface FakeBoletoOptions {

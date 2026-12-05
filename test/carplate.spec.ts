@@ -10,7 +10,6 @@ describe('CarPlate', () => {
       'AAA-0F00',
       'AbA0F00',
       'abc-0h00',
-      'abc-0h00 ',
     ])('A placa %s deve ser válida', (input) => {
       expect(new CarPlate(input)).toBeDefined();
     });
@@ -60,9 +59,26 @@ describe('CarPlate', () => {
     });
   });
 
-  describe('fake', () => {
+  describe('generate', () => {
     test.each([...Array(5)])('Gera fakes sem mascara', () => {
-      expect(CarPlate.fake()).toBeDefined();
+      expect(CarPlate.generate()).toBeDefined();
+    });
+
+    test.each([...Array(20)])('Gera placa Mercosul quando oldPattern não é true', () => {
+      const mercosul = /^[A-Z]{3}[0-9][A-Z][0-9]{2}$/;
+      expect(CarPlate.generate().value).toMatch(mercosul);
+      expect(CarPlate.generate({}).value).toMatch(mercosul);
+      expect(CarPlate.generate({ oldPattern: false }).value).toMatch(mercosul);
+      expect(CarPlate.generate({ oldPattern: undefined }).value).toMatch(mercosul);
+      // Valores "verdadeiros" que não são true também geram Mercosul
+      expect(CarPlate.generate({ oldPattern: 'true' as any }).value).toMatch(mercosul);
+      expect(CarPlate.generate({ oldPattern: 1 as any }).value).toMatch(mercosul);
+    });
+
+    test.each([...Array(20)])('Gera placa no padrão antigo com oldPattern: true', () => {
+      const plate = CarPlate.generate({ oldPattern: true });
+      expect(plate.value).toMatch(/^[A-Z]{3}[0-9]{4}$/);
+      expect(CarPlate.isValid(plate.value)).toBe(true);
     });
   });
 

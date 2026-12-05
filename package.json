@@ -1,7 +1,7 @@
 {
   "name": "validation-br",
   "description": "Brazilian personal documents validation - cpf, cnpj, titulo, pis/pasep, cnh, renavam, processos judiciais, protocolo federal, código de rastreamento dos correios",
-  "version": "2.2.0",
+  "version": "2.10.0",
   "author": "Cláudio Medeiros <klawdyo@gmail.com>",
   "license": "MIT",
   "sideEffects": false,
@@ -42,6 +42,7 @@
       "cbi_sinter": ["dist/cjs/cbi_sinter.d.ts"],
       "cep": ["dist/cjs/cep.d.ts"],
       "certidao": ["dist/cjs/certidao.d.ts"],
+      "cib": ["dist/cjs/cib.d.ts"],
       "cnh": ["dist/cjs/cnh.d.ts"],
       "cnpj": ["dist/cjs/cnpj.d.ts"],
       "cpf": ["dist/cjs/cpf.d.ts"],
@@ -50,6 +51,7 @@
       "nup17": ["dist/cjs/nup17.d.ts"],
       "phone": ["dist/cjs/phone.d.ts"],
       "pis-pasep": ["dist/cjs/pis-pasep.d.ts"],
+      "pix": ["dist/cjs/pix.d.ts"],
       "pix-copy-paste": ["dist/cjs/pix-copy-paste.d.ts"],
       "pix-key": ["dist/cjs/pix-key.d.ts"],
       "postal-track-code": ["dist/cjs/postal-track-code.d.ts"],
@@ -68,7 +70,7 @@
     "format": "prettier --write \"./**/*.{js,ts,json}\"",
     "build:cjs": "tsc -p tsconfig.cjs.json",
     "build:esm": "tsc -p tsconfig.esm.json",
-    "build": "rm -rf dist && npm run build:cjs && npm run build:esm && node scripts/postbuild.mjs",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && npm run build:cjs && npm run build:esm && node scripts/postbuild.mjs",
     "prepublishOnly": "npm run build"
   },
   "lint-staged": {
@@ -100,7 +102,7 @@
   "bugs": {
     "url": "https://github.com/klawdyo/validation-br/issues"
   },
-  "homepage": "https://github.com/klawdyo/validation-br#readme",
+  "homepage": "https://validation-br.js.org",
   "keywords": [
     "validation-br",
     "validation",

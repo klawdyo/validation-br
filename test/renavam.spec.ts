@@ -42,9 +42,9 @@ describe('Renavam', () => {
     });
   });
 
-  describe('fake', () => {
-    test.each([...Array(5)])('fake() - Gera fakes sem máscara', () => {
-      const result = Renavam.fake();
+  describe('generate', () => {
+    test.each([...Array(5)])('generate() - Gera fakes sem máscara', () => {
+      const result = Renavam.generate();
       expect(result).toBeDefined();
     });
   });

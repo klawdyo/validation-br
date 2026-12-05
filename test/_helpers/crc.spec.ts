@@ -6,9 +6,10 @@ describe('CRC', () => {
     expect(new CRC('12345678').calculate(true)).toBe('2BA1');
     expect(
       new CRC(
-        '00020101021226390014BR.GOV.BCB.PIX0117klawdyo@gmail.com52040000530398654041.005802BR5924Jose Claudio Medeiros de6006AssuRN61085965000062200516SINASEFE-18/20216304'
+        // Dados fictícios; o CRC esperado foi calculado por uma implementação bit a bit independente
+        '00020101021226400014BR.GOV.BCB.PIX0118fulano@exemplo.com52040000530398654041.005802BR5924Fulano Beltrano da Silva6006AssuRN61085965000062180514PEDIDO-18/20216304'
       ).calculate()
-    ).toBe('EB13');
+    ).toBe('3581');
   });
   test('value', () => {
 

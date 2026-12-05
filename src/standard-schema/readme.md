@@ -121,12 +121,12 @@ const asObject = cpfSchema({ output: 'object' })
 
 ### 2. Mensagem de erro (`message`)
 
-Por padrão, quando a validação falha, o schema retorna a mensagem original da exceção `ValidationBRError` lançada pelo documento (ex.: `'Valor não preenchido'`, `'Dígito verificador inválido'`, `'Formato inválido'`, `'Número de caracteres muito curto'`, etc.).
+Por padrão, quando a validação falha, o schema retorna a mensagem original da exceção `ValidationBRError` lançada pelo documento (ex.: `'Formato inválido'`, `'Dígito verificador inválido'`). Vazio, espaço nas pontas e separador fora do lugar são `'Formato inválido'`.
 
 Você pode sobrescrever a mensagem passando uma `string` fixa ou uma função que recebe o `ValidationBRError`:
 
 ```ts
-import { EmptyValueException } from 'validation-br/_exceptions/ValidationBRError'
+import { InvalidChecksumException } from 'validation-br/_exceptions/ValidationBRError'
 import { cpfSchema } from 'validation-br/standard-schema'
 
 // Mensagem fixa
@@ -135,8 +135,8 @@ const fixedMessage = cpfSchema({ message: 'Informe um CPF válido' })
 // Mensagem dinâmica por tipo de erro
 const dynamicMessage = cpfSchema({
   message: (error) =>
-    error instanceof EmptyValueException
-      ? 'O CPF é obrigatório'
+    error instanceof InvalidChecksumException
+      ? 'Confira os dígitos do CPF'
       : `CPF inválido (${error.message})`,
 })
 ```
@@ -178,7 +178,7 @@ Todos os 21 documentos da `validation-br` possuem seu respectivo schema em `vali
 | `boletoSchema` | `Boleto` (linha digitável e código de barras) |
 | `caepfSchema` | `CAEPF` |
 | `carPlateSchema` | `CarPlate` (placa antiga e Mercosul) |
-| `cbiSinterSchema` | `CBISinter` (CIB/SINTER) |
+| `cibSchema` | `CIB` (Cadastro Imobiliário Brasileiro) |
 | `cepSchema` | `CEP` |
 | `certidaoSchema` | `Certidao` (matrícula CNJ) |
 | `cnhSchema` | `CNH` |
@@ -189,7 +189,8 @@ Todos os 21 documentos da `validation-br` possuem seu respectivo schema em `vali
 | `nup17Schema` | `NUP17` (protocolo federal) |
 | `phoneSchema` | `Phone` (telefone brasileiro) |
 | `pisSchema` | `PIS` (PIS, PASEP, NIS e NIT) |
-| `pixCopyPasteSchema` | `PixCopyPaste` (BR Code) |
+| `pixSchema` | `Pix` (Pix copia e cola / BR Code) |
+| `pixCopyPasteSchema` | `PixCopyPaste` (depreciado, use `pixSchema`) |
 | `pixKeySchema` | `PixKey` (CPF, CNPJ, e-mail, telefone ou EVP) |
 | `postalTrackCodeSchema` | `PostalTrackCode` (rastreamento dos Correios) |
 | `renavamSchema` | `Renavam` |

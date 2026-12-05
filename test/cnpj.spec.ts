@@ -77,9 +77,9 @@ describe('CNPJ', () => {
     });
   });
 
-  describe('fake', () => {
+  describe('generate', () => {
     test.each([...Array(5)])('fakes devem estar definidos', () => {
-      const cnpj = CNPJ.fake();
+      const cnpj = CNPJ.generate();
       expect(cnpj).toBeDefined();
       expect(cnpj).toBeInstanceOf(CNPJ);
     });
@@ -87,7 +87,7 @@ describe('CNPJ', () => {
     test.each([...Array(5)])(
       'fakes alfanuméricos devem estar definidos',
       () => {
-        const cnpj = CNPJ.fake({ alphanumeric: true });
+        const cnpj = CNPJ.generate({ alphanumeric: true });
         expect(cnpj).toBeDefined();
         expect(cnpj).toBeInstanceOf(CNPJ);
       }

@@ -60,55 +60,38 @@
  * @returns {Boolean}
  */
 
-import { EmptyValueException, InvalidChecksumException, InvalidFormatException } from './_exceptions/ValidationBRError';
+import {
+  EmptyValueException,
+  InvalidChecksumException,
+  InvalidFormatException,
+} from './_exceptions/ValidationBRError';
 import { Random } from './_helpers/random';
 import { Base } from './base';
 import {
-  sumElementsByMultipliers,
-  clearValue,
-} from './_helpers/utils';
+  sumElementsByMultipliers } from './_helpers/utils';
 
 export class NUP17 extends Base {
   protected _mask = '00000.000000/0000-00';
 
+  /**
+   * 17 dígitos, com ou sem o ponto, a barra e o hífen da máscara.
+   * Ex.: `23037.001380/2021-11` ou `23037001380202111`
+   */
+  private static readonly _pattern = /^\d{5}\.?\d{6}\/?\d{4}-?\d{2}$/;
+
   constructor(protected _value: string) {
     super(_value);
-    this.normalize();
 
-    if (!this.validate()) {
+    // O formato é conferido antes de qualquer limpeza, com o valor exatamente como chegou
+    if (!NUP17._matches(this._value)) {
+      throw new InvalidFormatException();
+    }
+
+    this._value = NUP17._normalize(this._value);
+
+    if (!NUP17._check(this._value)) {
       throw new InvalidChecksumException();
     }
-  }
-
-  //
-  //
-  //
-  //
-  //
-  //
-
-  /**
-   * 
-   * 
-   */
-  protected normalize(): void {
-    this._value = this._value.replace(/([./-])/g, '');
-  }
-
-  /**
-   * 
-   * Valida se um número é válido e
-   * retorna uma exceção se não estiver
-   * 
-   */
-  protected validate(): boolean {
-    const nup = clearValue(this._value, 17, {
-      rejectEmpty: true,
-      rejectIfLonger: true,
-      rejectIfShorter: true
-    });
-
-    return NUP17.checksum(nup.substring(0, 15)) === nup.substring(15, 17);
   }
 
   //
@@ -126,18 +109,38 @@ export class NUP17 extends Base {
   }
 
   /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+   * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+   *
+   * @example
+   * NUP17.isValid('23037.001380/2021-11') // -> true
+   * NUP17.isValid('23037.001380/2021-12') // -> false
+   */
+  static isValid(value: string): boolean {
+    return NUP17._matches(value) && NUP17._check(NUP17._normalize(value));
+  }
+
+  /**
    * 
-   * fake()
+   * generate()
    * Gera um número válido
    *
    */
-  static fake(): NUP17 {
+  static generate(): NUP17 {
     const orgao = Random.number(5, true);
     const sequencial = Random.number(6, true);
     const ano = Random.between(2020, new Date().getFullYear());
 
     const fake = `${orgao}${sequencial}${ano}`;
     return new NUP17(`${fake}${NUP17.checksum(fake)}`);
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(): NUP17 {
+    return NUP17.generate();
   }
 
   /**
@@ -183,5 +186,39 @@ export class NUP17 extends Base {
     const inExceptions = exceptions.find((item) => item.rest === rest);
 
     return !inExceptions ? rest : inExceptions.dv;
+  }
+
+  //
+  //
+  //
+  //
+  //
+  //
+
+  /**
+   * _matches()
+   * Confere se o valor segue o formato do NUP17. Não aceita espaços.
+   * Usa a string original, por isso deve rodar antes do _normalize().
+   */
+  private static _matches(value: string): boolean {
+    return typeof value === 'string' && NUP17._pattern.test(value);
+  }
+
+  /**
+   * _normalize()
+   * Remove o ponto, a barra e o hífen.
+   * Só deve receber um valor que já passou pelo _matches().
+   */
+  private static _normalize(value: string): string {
+    return value.replace(/[./-]/g, '');
+  }
+
+  /**
+   * _check()
+   * Compara o dígito verificador informado com o calculado.
+   * Recebe o valor normalizado, com 17 caracteres.
+   */
+  private static _check(value: string): boolean {
+    return NUP17.checksum(value.substring(0, 15)) === value.substring(15, 17);
   }
 }

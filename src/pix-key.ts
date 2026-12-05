@@ -4,7 +4,6 @@ import { Base } from './base';
 import { CNPJ } from './cnpj';
 import { CPF } from './cpf';
 import { Email } from './email';
-import { isCNPJ, isCPF, isEmail, isPhone, isUUID } from '.';
 import { Phone } from './phone';
 import { UUID } from './uuid';
 
@@ -16,6 +15,8 @@ export enum PixKeys {
   phone = 'phone',
 }
 
+export type PixTypeFn = CPF | CNPJ | UUID | Email | Phone;
+
 /**
  *
  * Valida se é uma chave pix
@@ -24,12 +25,32 @@ export enum PixKeys {
 export class PixKey extends Base {
   protected _mask = null;
   private _type?: PixKeys;
+  private _instance?: PixTypeFn;
 
-  constructor(protected _value: string) {
-    super(_value);
-    this.normalize();
+  /**
+   * Tabela de referência entre tipos e a função
+   */
+  static types = [
+    { type: PixKeys.cpf, fn: CPF },
+    { type: PixKeys.cnpj, fn: CNPJ },
+    { type: PixKeys.evp, fn: UUID },
+    { type: PixKeys.email, fn: Email },
+    { type: PixKeys.phone, fn: Phone },
+  ];
 
-    if (!this.validate()) {
+
+  constructor(value: string | PixTypeFn) {
+    super(typeof value == 'string' ? value : value?.value);
+
+    if (typeof value == 'string') {
+      // Sem trim(): cada tipo de chave confere o próprio formato, e espaço nas pontas é rejeitado
+      if (!this.validate()) {
+        throw new InvalidFormatException();
+      }
+    } else if (PixKey.types.some(({ fn }) => value instanceof fn)) {
+      this._instance = value;
+      this._type = this.getTypeFromInstance();
+    } else {
       throw new InvalidFormatException();
     }
   }
@@ -38,23 +59,39 @@ export class PixKey extends Base {
     return this._type;
   }
 
+  get fn(): PixTypeFn {
+    return this._instance!;
+  }
+
+  get value(): string {
+    if (this._type == PixKeys.evp) return this._instance!.mask();
+    return this._instance!.value;
+  }
+
   /**
    * Delega a ocultação para a classe correspondente ao tipo identificado da chave Pix
    * (`CPF`, `CNPJ`, `Email`, `Phone` ou `UUID`).
    */
   redact(): string {
-    switch (this._type) {
-      case PixKeys.cpf:
-        return new CPF(this._value).redact();
-      case PixKeys.cnpj:
-        return new CNPJ(this._value).redact();
-      case PixKeys.email:
-        return new Email(this._value).redact();
-      case PixKeys.phone:
-        return new Phone(this._value).redact();
-      default:
-        return new UUID(this._value).redact();
-    }
+    return this._instance!.redact();
+  }
+
+  /**
+   * isValid()
+   * Diz se um valor é uma chave Pix válida (CPF, CNPJ, chave aleatória, e-mail ou telefone),
+   * sem criar uma instância e sem lançar exceção.
+   *
+   * @example
+   * PixKey.isValid('123.456.789-09') // -> true
+   * PixKey.isValid('fulano@exemplo.com') // -> true
+   * PixKey.isValid(' fulano@exemplo.com') // -> false
+   */
+  static isValid(value: string): boolean {
+    return PixKey.types.some(({ fn }) => fn.isValid(value));
+  }
+
+  mask(): string {
+    return this._instance!.mask();
   }
 
   //
@@ -64,21 +101,39 @@ export class PixKey extends Base {
   //
 
   /**
-   * Gera uma chave fake 
+   * Gera uma chave válida aleatória
+   */
+  static generate(options: PixKeyOptions = {}): PixKey {
+
+    const fn = options.type
+      ? PixKey.types.find(({ type }) => type == options.type)!.fn
+      : Random.fromArray([CNPJ, CPF, Phone, Email, UUID])
+
+    return new PixKey(fn.generate())
+
+    // let fn;
+
+    // switch (options.type) {
+    //   case PixKeys.cnpj: fn = CNPJ;
+    //   case PixKeys.cpf: fn = CPF;
+    //   case PixKeys.phone: fn = Phone;
+    //   case PixKeys.email: fn = Email;
+    //   case PixKeys.evp: fn = UUID;
+    //   default:
+    //     fn = Random.fromArray([CNPJ, CPF, Phone, Email, UUID])
+    // }
+
+    // return new PixKey(fn.generate().toString());
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
    */
   static fake(options: PixKeyOptions = {}): PixKey {
-    if (!options.type) {
-      options.type = Random.fromArray([
-        PixKeys.cnpj, PixKeys.cpf, PixKeys.email, PixKeys.evp, PixKeys.phone,
-      ])
-    }
-
-    if (options?.type == PixKeys.cnpj) return new PixKey(CNPJ.fake().toString());
-    if (options?.type == PixKeys.cpf) return new PixKey(CPF.fake().toString());
-    if (options?.type == PixKeys.phone) return new PixKey(Phone.fake().toString());
-    if (options?.type == PixKeys.email) return new PixKey(Email.fake().toString());
-    return new PixKey(UUID.fake().toString());
+    return PixKey.generate(options);
   }
+
+
 
   //
   //
@@ -86,27 +141,54 @@ export class PixKey extends Base {
   //
   //
 
+  /**
+   * Procura o tipo da chave e diz se algum deles aceitou o valor.
+   */
   protected validate(): boolean {
-    return [
-      { type: PixKeys.cpf, fn: isCPF },
-      { type: PixKeys.cnpj, fn: isCNPJ },
-      { type: PixKeys.evp, fn: isUUID },
-      { type: PixKeys.email, fn: isEmail },
-      { type: PixKeys.phone, fn: isPhone },
-    ].some(({ type, fn }) => {
-      if (fn(this._value)) {
+    this.getFnFromValue();
+    return this._instance?.value ? true : false;
+  }
+
+
+
+  /**
+   * Define a função, tipo e instância a partir do valor.
+   * 
+   */
+  protected getFnFromValue(): void {
+    PixKey.types.some(({ type, fn }) => {
+      try {
+        // Tenta instanciar
+        this._instance = new fn(this._value);
         this._type = type;
         return true;
+      } catch (error) {
+        return false;
       }
-
-      return false;
     });
   }
 
-  protected normalize() {
-    this._value = this._value.trim().toLocaleLowerCase();
+  /**
+   * Acha o tipo PixKey a partir da instância
+   */
+  protected getTypeFromInstance(): PixKeys {
+    const found = PixKey.types.find(({ type, fn }) => {
+      return this._instance instanceof fn;
+    });
+
+    return found!.type;
   }
 
+  /**
+   * Acha o tipo PixKey a partir da instância
+   */
+  // getInstanceFromType(pixType: PixKeys, value: string): PixTypeFn {
+  //   const found = PixKey.types.find(({ type, fn }) => {
+  //     return type == pixType;
+  //   });
+
+  //   return new found!.fn(value);
+  // }
 }
 
 export interface PixKeyOptions {

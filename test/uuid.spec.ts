@@ -39,9 +39,9 @@ describe('UUID', () => {
     });
   });
 
-  describe('fake', () => {
+  describe('generate', () => {
     test('Deve definir um uuid fake', () => {
-      const uuid = UUID.fake();
+      const uuid = UUID.generate();
       expect(new UUID(uuid.toString())).toBeDefined()
       expect(new UUID(uuid.value)).toBeDefined()
     });

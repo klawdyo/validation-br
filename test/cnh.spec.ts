@@ -25,9 +25,9 @@ describe('CNH', () => {
     });
   });
 
-  describe('fake', () => {
+  describe('generate', () => {
     test.each([...Array(5)])('Gera fakes', () => {
-      const cnh = CNH.fake();
+      const cnh = CNH.generate();
       expect(cnh).toBeDefined();
       expect(cnh.value).toHaveLength(11);
     });

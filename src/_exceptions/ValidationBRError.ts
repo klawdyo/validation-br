@@ -45,3 +45,33 @@ export class NoChecksumException extends ValidationBRError {
     super('Este objeto não possui dígito verificador');
   }
 }
+
+//
+// Exceções de campos: dizem qual campo falhou.
+// Estendem as exceções gerais, então `instanceof EmptyValueException` (por exemplo)
+// continua funcionando.
+//
+
+/** Um campo obrigatório está ausente ou vazio */
+export class RequiredFieldException extends EmptyValueException {
+  constructor(field: string) {
+    super();
+    this.message = `Campo obrigatório não preenchido: ${field}`;
+  }
+}
+
+/** Um campo passa do número máximo de caracteres */
+export class FieldTooLongException extends TooLongException {
+  constructor(field: string, max: number) {
+    super();
+    this.message = `${field} não pode ter mais de ${max} caracteres`;
+  }
+}
+
+/** Um campo está mal formado ou tem um valor não aceito */
+export class InvalidFieldException extends InvalidFormatException {
+  constructor(field: string, reason: string) {
+    super();
+    this.message = `${field}: ${reason}`;
+  }
+}

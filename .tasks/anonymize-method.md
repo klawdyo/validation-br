@@ -2,7 +2,7 @@
 
 ## Contexto
 
-O contrato padrão de `mask()` na `validation-br` retorna o valor formatado/normalizado para exibição padrão (ex.: `000.000.000-00` para CPF, `klawdyo@gmail.com` para Email).
+O contrato padrão de `mask()` na `validation-br` retorna o valor formatado/normalizado para exibição padrão (ex.: `000.000.000-00` para CPF, `fulano@exemplo.com` para Email).
 
 Alterar `mask()` para ocultar partes do dado com `***` quebraria a compatibilidade com o contrato da biblioteca. Por isso, a ideia é criar no futuro um método dedicado na classe `Base` (implementado por cada documento) para exibir dados parcialmente ocultos — ideal para telas de confirmação, recuperação de senha, logs e conformidade com a LGPD.
 
@@ -16,7 +16,7 @@ Alterar `mask()` para ocultar partes do dado com `***` quebraria a compatibilida
 ## Exemplos de uso futuro
 
 ```ts
-new Email('klawdyo@gmail.com').anonymize();   // 'kl***o@gmail.com'
+new Email('fulano@exemplo.com').anonymize();   // 'fu***o@exemplo.com'
 new Email('a@b.com').anonymize();             // 'a***@b.com'
 new CPF('12345678901').anonymize();           // '***.456.789-**'
 new Phone('+5584999662587').anonymize();      // '+55 84 9****-2587'
