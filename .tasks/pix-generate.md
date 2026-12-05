@@ -9,7 +9,7 @@ Ela segue o mesmo padrão do CIB: o construtor valida, há `Pix.isValid()`, `Pix
 
 - **B1.** A `Key` da pixjs não vem para a lib. A chave é tratada pela `PixKey`.
 - **B2 / D1.** O txId é opcional na entrada do `generate()`. Quando não é informado, a geração usa `***`, e o campo `62-05` sempre sai no código. Teste feito nos bancos em 05/12/2026 (ver "Teste do txId nos bancos").
-- **B3.** A geração usa só ASCII, como o BB faz (ele tira os acentos e troca os espaços por `_`, por exemplo `João Antônio` vira `JOAO_ANTONIO`). Conferido nos Pix reais (ver abaixo).
+- **B3.** A geração usa só ASCII: tira os acentos e o que não for ASCII visível, e só isso. Espaços e maiúsculas/minúsculas ficam como vieram (`João da Conceição` vira `Joao da Conceicao`). Trocar espaço por `_` e pôr tudo em maiúsculas, como o BB faz, é exagero (decidido pelo usuário em 05/12/2026). Os Pix reais mostram que os bancos aceitam espaço e minúsculas (ver abaixo).
 - **B4.** O `Fields` é a fonte da verdade e deve ser mantido atualizado. Regra que é uma função complexa fica fora da lista, como `txId`. Regra simples fica inline. Valor: no máximo 13 caracteres, e entrada vazia ou só com espaços faz o campo ser omitido. O cálculo do valor (`toFixed(2)`) continua exatamente como está.
 - **B5.** O limite de 77 caracteres vale para qualquer chave, e quem aplica é o `Fields`. A descrição ocupa o espaço que sobrar dos 99 do campo 26.
 - **B6.** O início (`000201`) e o final (`6304` + CRC) são obrigatórios. A ordem dos campos do meio foi testada nos bancos (ver "Teste de ordem dos campos").
