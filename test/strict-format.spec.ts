@@ -27,6 +27,7 @@ import { UUID } from '../src/uuid';
 type Doc = {
   name: string;
   create: (value: string) => { value: string };
+  isValid: (value: string) => boolean;
   valid: [input: string, value: string][];
   invalid: string[];
 };
@@ -35,6 +36,7 @@ const DOCS: Doc[] = [
   {
     name: 'CPF',
     create: (v) => new CPF(v),
+    isValid: (v) => CPF.isValid(v),
     valid: [
       ['133.782.710-00', '13378271000'],
       ['13378271000', '13378271000'],
@@ -44,6 +46,7 @@ const DOCS: Doc[] = [
   {
     name: 'CNPJ',
     create: (v) => new CNPJ(v),
+    isValid: (v) => CNPJ.isValid(v),
     valid: [
       ['11.222.333/0001-81', '11222333000181'],
       ['11222333000181', '11222333000181'],
@@ -54,6 +57,7 @@ const DOCS: Doc[] = [
   {
     name: 'CNH',
     create: (v) => new CNH(v),
+    isValid: (v) => CNH.isValid(v),
     valid: [
       ['14490435923', '14490435923'],
       ['144904359-23', '14490435923'],
@@ -64,6 +68,7 @@ const DOCS: Doc[] = [
   {
     name: 'CAEPF',
     create: (v) => new CAEPF(v),
+    isValid: (v) => CAEPF.isValid(v),
     valid: [
       ['411.422.600/001-01', '41142260000101'],
       ['41142260000101', '41142260000101'],
@@ -73,6 +78,7 @@ const DOCS: Doc[] = [
   {
     name: 'PIS/PASEP',
     create: (v) => new PIS(v),
+    isValid: (v) => PIS.isValid(v),
     valid: [
       ['237.95126.95-5', '23795126955'],
       ['23795126955', '23795126955'],
@@ -82,6 +88,7 @@ const DOCS: Doc[] = [
   {
     name: 'Renavam',
     create: (v) => new Renavam(v),
+    isValid: (v) => Renavam.isValid(v),
     valid: [
       ['1952519770-3', '19525197703'],
       ['19525197703', '19525197703'],
@@ -91,6 +98,7 @@ const DOCS: Doc[] = [
   {
     name: 'NUP17',
     create: (v) => new NUP17(v),
+    isValid: (v) => NUP17.isValid(v),
     valid: [
       ['23037.001380/2021-11', '23037001380202111'],
       ['23037001380202111', '23037001380202111'],
@@ -100,6 +108,7 @@ const DOCS: Doc[] = [
   {
     name: 'Título de eleitor',
     create: (v) => new TituloEleitor(v),
+    isValid: (v) => TituloEleitor.isValid(v),
     valid: [
       ['8365 7137 1619', '836571371619'],
       ['1023.8501.0671', '102385010671'],
@@ -110,6 +119,7 @@ const DOCS: Doc[] = [
   {
     name: 'Certidão',
     create: (v) => new Certidao(v),
+    isValid: (v) => Certidao.isValid(v),
     valid: [
       ['104539 01 55 2013 1 00012 021 0000123 21', '10453901552013100012021000012321'],
       ['104539.01.55.2013.1.00012.021.0000123-21', '10453901552013100012021000012321'],
@@ -124,6 +134,7 @@ const DOCS: Doc[] = [
   {
     name: 'Processo judicial',
     create: (v) => new JudicialProcess(v),
+    isValid: (v) => JudicialProcess.isValid(v),
     valid: [
       ['6105283-83.2009.8.13.0024', '61052838320098130024'],
       ['61052838320098130024', '61052838320098130024'],
@@ -133,6 +144,7 @@ const DOCS: Doc[] = [
   {
     name: 'Placa',
     create: (v) => new CarPlate(v),
+    isValid: (v) => CarPlate.isValid(v),
     valid: [
       ['ABC-1234', 'ABC1234'],
       ['abc1d23', 'ABC1D23'],
@@ -142,6 +154,7 @@ const DOCS: Doc[] = [
   {
     name: 'CEP',
     create: (v) => new CEP(v),
+    isValid: (v) => CEP.isValid(v),
     valid: [
       ['59650-000', '59650000'],
       ['59.650-000', '59650000'],
@@ -152,6 +165,7 @@ const DOCS: Doc[] = [
   {
     name: 'Código de rastreio',
     create: (v) => new PostalTrackCode(v),
+    isValid: (v) => PostalTrackCode.isValid(v),
     valid: [
       ['PN718252423BR', 'PN718252423BR'],
       ['pn718252423br', 'PN718252423BR'],
@@ -161,6 +175,7 @@ const DOCS: Doc[] = [
   {
     name: 'Boleto',
     create: (v) => new Boleto(v),
+    isValid: (v) => Boleto.isValid(v),
     valid: [
       [
         '23793.38128 60007.827136 95000.063305 9 75520000370000',
@@ -182,6 +197,7 @@ const DOCS: Doc[] = [
   {
     name: 'Telefone',
     create: (v) => new Phone(v),
+    isValid: (v) => Phone.isValid(v),
     valid: [
       ['+55 (84) 9 9987-3456', '+5584999873456'],
       ['(84) 99987-3456', '+5584999873456'],
@@ -193,6 +209,7 @@ const DOCS: Doc[] = [
   {
     name: 'UUID',
     create: (v) => new UUID(v),
+    isValid: (v) => UUID.isValid(v),
     valid: [
       ['00000000-0000-4000-8000-000000000000', '00000000000040008000000000000000'],
       ['3066362F-020C-4B46-9C1B-4EE3CF8A1BCC', '3066362f020c4b469c1b4ee3cf8a1bcc'],
@@ -202,6 +219,7 @@ const DOCS: Doc[] = [
   {
     name: 'UF',
     create: (v) => new UF(v),
+    isValid: (v) => UF.isValid(v),
     valid: [
       ['rn', 'RN'],
       ['SP', 'SP'],
@@ -211,12 +229,14 @@ const DOCS: Doc[] = [
   {
     name: 'E-mail',
     create: (v) => new Email(v),
+    isValid: (v) => Email.isValid(v),
     valid: [['Fulano@Exemplo.COM', 'fulano@exemplo.com']],
     invalid: ['fulano @exemplo.com', 'fulano@exemplo .com'],
   },
   {
     name: 'Chave Pix',
     create: (v) => new PixKey(v),
+    isValid: (v) => PixKey.isValid(v),
     valid: [
       ['123.456.789-09', '12345678909'],
       ['fulano@exemplo.com', 'fulano@exemplo.com'],
@@ -225,13 +245,15 @@ const DOCS: Doc[] = [
   },
 ];
 
-describe.each(DOCS)('Formato estrito: $name', ({ create, valid, invalid }) => {
+describe.each(DOCS)('Formato estrito: $name', ({ create, isValid, valid, invalid }) => {
   test.each(valid)('aceita %j e guarda o valor limpo %j', (input, value) => {
     expect(create(input).value).toBe(value);
+    expect(isValid(input)).toBe(true);
   });
 
   test.each(invalid)('rejeita %j com InvalidFormatException', (input) => {
     expect(() => create(input)).toThrow(InvalidFormatException);
+    expect(isValid(input)).toBe(false);
   });
 
   const [sample] = valid[0];
@@ -245,12 +267,14 @@ describe.each(DOCS)('Formato estrito: $name', ({ create, valid, invalid }) => {
     ['só espaços', '   '],
   ])('rejeita %s com InvalidFormatException', (_, input) => {
     expect(() => create(input)).toThrow(InvalidFormatException);
+    expect(isValid(input)).toBe(false);
   });
 
   test.each([null, undefined, 12345678909, {}])(
     'rejeita o tipo %p com InvalidFormatException',
     (input) => {
       expect(() => create(input as unknown as string)).toThrow(InvalidFormatException);
+      expect(isValid(input as unknown as string)).toBe(false);
     }
   );
 });

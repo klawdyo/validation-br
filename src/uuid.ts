@@ -33,6 +33,19 @@ export class UUID extends Base {
     return `${this._value.slice(0, 8)}-****-****-****-********${this._value.slice(-4)}`;
   }
 
+  /**
+   * isValid()
+   * Diz se um valor é um UUID v4, sem criar uma instância e sem lançar exceção.
+   *
+   * @example
+   * UUID.isValid('550e8400-e29b-41d4-a716-446655440000') // -> true
+   * UUID.isValid('550e8400e29b41d4a716446655440000') // -> true
+   * UUID.isValid('550e8400-e29b-11d4-a716-446655440000') // -> false (v1)
+   */
+  static isValid(value: string): boolean {
+    return UUID._matches(value);
+  }
+
   //
   // STATIC
   //

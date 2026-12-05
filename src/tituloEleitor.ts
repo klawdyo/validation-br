@@ -112,6 +112,24 @@ export class TituloEleitor extends Base {
   }
 
   /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+   * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+   *
+   * @example
+   * TituloEleitor.isValid('8365 7137 1619') // -> true
+   * TituloEleitor.isValid('8365-7137-1619') // -> false
+   */
+  static isValid(value: string): boolean {
+    // O checksum() lança erro quando o código da UF passa de 28
+    try {
+      return TituloEleitor._matches(value) && TituloEleitor._check(TituloEleitor._normalize(value));
+    } catch {
+      return false;
+    }
+  }
+
+  /**
    * fake()
    * Gera um número válido
    *

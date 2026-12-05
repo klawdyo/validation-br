@@ -112,6 +112,19 @@ export class CNH extends Base {
   }
 
   /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+   * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+   *
+   * @example
+   * CNH.isValid('144904359-23') // -> true
+   * CNH.isValid('144 904 359 23') // -> false
+   */
+  static isValid(value: string): boolean {
+    return CNH._matches(value) && CNH._check(CNH._normalize(value));
+  }
+
+  /**
    *
    * checksum()
    * Calcula o dígito verificador de um número SEM o dígito incluído

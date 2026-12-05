@@ -117,6 +117,20 @@ export class CPF extends Base {
   }
 
   /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+   * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+   *
+   * @example
+   * CPF.isValid('133.782.710-00') // -> true
+   * CPF.isValid(' 133.782.710-00') // -> false
+   * CPF.isValid('111.111.111-11') // -> false
+   */
+  static isValid(value: string): boolean {
+    return CPF._matches(value) && CPF._check(CPF._normalize(value));
+  }
+
+  /**
    * fake()
    * Gera um número válido
    *

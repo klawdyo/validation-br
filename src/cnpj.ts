@@ -133,6 +133,19 @@ export class CNPJ extends Base {
   }
 
   /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+   * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+   *
+   * @example
+   * CNPJ.isValid('11.222.333/0001-81') // -> true
+   * CNPJ.isValid('11.222.333/0001-80') // -> false
+   */
+  static isValid(value: string): boolean {
+    return CNPJ._matches(value) && CNPJ._check(CNPJ._normalize(value));
+  }
+
+  /**
    * checksum()
    * Calcula o dígito verificador de um número SEM o dígito incluído
    *

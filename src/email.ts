@@ -64,6 +64,19 @@ export class Email extends Base {
   // STATIC
   //
 
+  /**
+   * isValid()
+   * Diz se um valor é um e-mail válido, sem criar uma instância e sem lançar exceção.
+   * É o mesmo que a função isEmail().
+   *
+   * @example
+   * Email.isValid('fulano@exemplo.com') // -> true
+   * Email.isValid(' fulano@exemplo.com') // -> false
+   */
+  static isValid(value: string): boolean {
+    return Email._matches(value);
+  }
+
   static fake(): Email {
     const servers = ['gmail.com', 'hotmail.com'];
     return new Email(`${Random.alpha(10)}@${Random.fromArray(servers)}`);

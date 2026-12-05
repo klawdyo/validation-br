@@ -174,6 +174,24 @@ export class JudicialProcess extends Base {
   }
 
   /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+   * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+   *
+   * @example
+   * JudicialProcess.isValid('6105283-83.2009.8.13.0024') // -> true
+   * JudicialProcess.isValid('6105283/83.2009.8.13.0024') // -> false
+   */
+  static isValid(value: string): boolean {
+    // O _check() lança erro quando o código do órgão judiciário é 0
+    try {
+      return JudicialProcess._matches(value) && JudicialProcess._check(JudicialProcess._normalize(value));
+    } catch {
+      return false;
+    }
+  }
+
+  /**
    * fake()
    * Gera um número válido
    *

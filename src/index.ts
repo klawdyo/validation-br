@@ -33,27 +33,27 @@ function validate(fn: () => void) {
   }
 }
 
-export function isCNH(value: string) { return validate(() => new CNH(value)) }
-export function isCNPJ(value: string) { return validate(() => new CNPJ(value)) }
-export function isCPF(value: string) { return validate(() => new CPF(value)) }
-export function isCarPlate(value: string) { return validate(() => new CarPlate(value)) }
-export function isJudicialProcess(value: string) { return validate(() => new JudicialProcess(value)) }
-export function isNUP17(value: string) { return validate(() => new NUP17(value)) }
-export function isPhone(value: string) { return validate(() => new Phone(value)) }
-export function isPIS(value: string) { return validate(() => new PIS(value)) }
-export function isPixKey(value: string) { return validate(() => new PixKey(value)) }
+export function isCNH(value: string) { return CNH.isValid(value) }
+export function isCNPJ(value: string) { return CNPJ.isValid(value) }
+export function isCPF(value: string) { return CPF.isValid(value) }
+export function isCarPlate(value: string) { return CarPlate.isValid(value) }
+export function isJudicialProcess(value: string) { return JudicialProcess.isValid(value) }
+export function isNUP17(value: string) { return NUP17.isValid(value) }
+export function isPhone(value: string) { return Phone.isValid(value) }
+export function isPIS(value: string) { return PIS.isValid(value) }
+export function isPixKey(value: string) { return PixKey.isValid(value) }
 /** @deprecated Use isPix(). Será removido em uma versão futura. */
 export function isPixCopyPaste(value: string) { return validate(() => new PixCopyPaste(value)) }
 export function isPix(value: string) { return Pix.isValid(value) }
-export function isPostalTrackCode(value: string) { return validate(() => new PostalTrackCode(value)) }
-export function isRenavam(value: string) { return validate(() => new Renavam(value)) }
-export function isTituloEleitor(value: string) { return validate(() => new TituloEleitor(value)) }
+export function isPostalTrackCode(value: string) { return PostalTrackCode.isValid(value) }
+export function isRenavam(value: string) { return Renavam.isValid(value) }
+export function isTituloEleitor(value: string) { return TituloEleitor.isValid(value) }
 export { isEmail };
-export function isUUID(value: string) { return validate(() => new UUID(value)) }
-export function isBoleto(value: string) { return validate(() => new Boleto(value)) }
-export function isCAEPF(value: string) { return validate(() => new CAEPF(value)) }
-export function isCEP(value: string) { return validate(() => new CEP(value)) }
-export function isCertidao(value: string) { return validate(() => new Certidao(value)) }
+export function isUUID(value: string) { return UUID.isValid(value) }
+export function isBoleto(value: string) { return Boleto.isValid(value) }
+export function isCAEPF(value: string) { return CAEPF.isValid(value) }
+export function isCEP(value: string) { return CEP.isValid(value) }
+export function isCertidao(value: string) { return Certidao.isValid(value) }
 export function isCIB(value: string) { return CIB.isValid(value) }
-export function isUF(value: string) { return validate(() => new UF(value)) }
+export function isUF(value: string) { return UF.isValid(value) }
 

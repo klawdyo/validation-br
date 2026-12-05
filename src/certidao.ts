@@ -127,9 +127,11 @@ export class Certidao extends Base {
     /**
      * Valida se a certidão atual possui o DV correto.
      * Como o construtor já rejeita uma certidão inválida, sempre devolve true numa instância.
+     *
+     * @deprecated Use Certidao.isValid(value). Será removido em uma versão futura.
      */
     public validate(): boolean {
-        return Certidao._check(this._value);
+        return Certidao.isValid(this._value);
     }
 
     /**
@@ -139,6 +141,19 @@ export class Certidao extends Base {
      */
     redact(): string {
         return `****** ** ** ${this._value.slice(10, 14)} * ***** *** ******* **`;
+    }
+
+    /**
+     * isValid()
+     * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+     * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+     *
+     * @example
+     * Certidao.isValid('104539 01 55 2013 1 00012 021 0000123 21') // -> true
+     * Certidao.isValid('104539/01/55/2013/1/00012/021/0000123/21') // -> false
+     */
+    static isValid(value: string): boolean {
+        return Certidao._matches(value) && Certidao._check(Certidao._normalize(value));
     }
 
     /**

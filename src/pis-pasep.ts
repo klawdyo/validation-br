@@ -95,6 +95,19 @@ export class PIS extends Base {
   }
 
   /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+   * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+   *
+   * @example
+   * PIS.isValid('237.95126.95-5') // -> true
+   * PIS.isValid('237.95126.95-4') // -> false
+   */
+  static isValid(value: string): boolean {
+    return PIS._matches(value) && PIS._check(PIS._normalize(value));
+  }
+
+  /**
    * fake()
    * Gera um número válido
    *

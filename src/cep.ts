@@ -117,6 +117,26 @@ export class CEP extends Base {
   }
 
   /**
+   * isValid()
+   * Diz se um valor é um CEP válido, sem criar uma instância e sem lançar exceção.
+   * Com a opção `uf`, o CEP também precisa estar na faixa do estado.
+   *
+   * @example
+   * CEP.isValid('59650-000') // -> true
+   * CEP.isValid(' 59650-000') // -> false
+   * CEP.isValid('59650-000', { uf: UF.RN }) // -> true
+   * CEP.isValid('59650-000', { uf: UF.SP }) // -> false
+   */
+  static isValid(value: string, options?: ValidationOptions): boolean {
+    // O getUFByCEP() lança erro quando o CEP não está em nenhuma faixa
+    try {
+      return CEP._matches(value) && CEP._check(CEP._normalize(value), options);
+    } catch {
+      return false;
+    }
+  }
+
+  /**
    * checksum()
    * Not implemented
    */

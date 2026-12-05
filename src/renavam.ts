@@ -88,6 +88,19 @@ export class Renavam extends Base {
   }
 
   /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+   * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+   *
+   * @example
+   * Renavam.isValid('1952519770-3') // -> true
+   * Renavam.isValid('1952519770-4') // -> false
+   */
+  static isValid(value: string): boolean {
+    return Renavam._matches(value) && Renavam._check(Renavam._normalize(value));
+  }
+
+  /**
    *
    * Gera um número válido
    *

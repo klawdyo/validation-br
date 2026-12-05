@@ -105,6 +105,23 @@ export class UF extends Base {
     return '**';
   }
 
+  /**
+   * isValid()
+   * Diz se um valor é a sigla de uma UF, sem criar uma instância e sem lançar exceção.
+   *
+   * @example
+   * UF.isValid('RN') // -> true
+   * UF.isValid('rn') // -> true
+   * UF.isValid('XX') // -> false
+   * UF.isValid(' RN') // -> false
+   */
+  static isValid(value: string): boolean {
+    if (!UF._matches(value)) return false;
+
+    const short = UF._normalize(value);
+    return UF._values.some((uf) => uf.short === short);
+  }
+
   //
   //
   //

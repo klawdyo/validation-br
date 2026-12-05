@@ -151,6 +151,20 @@ export class Phone extends Base {
   }
 
   /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+   * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+   *
+   * @example
+   * Phone.isValid('(84) 99987-3456') // -> true
+   * Phone.isValid('84.99987.3456') // -> false
+   * Phone.isValid('(20) 99987-3456') // -> false (DDD não existe)
+   */
+  static isValid(value: string): boolean {
+    return Phone._matches(value) && Phone._check(Phone._normalize(value));
+  }
+
+  /**
    * Devolve o checksum
    *
    */

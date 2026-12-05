@@ -39,9 +39,25 @@ export class CarPlate extends Base {
   /**
    * Diz se a placa da instância segue o formato.
    * Como o construtor já rejeita uma placa inválida, sempre devolve true numa instância.
+   *
+   * @deprecated Use CarPlate.isValid(value). Será removido em uma versão futura.
    */
   validate() {
-    return CarPlate._matches(this._value)
+    return CarPlate.isValid(this._value)
+  }
+
+  /**
+   * isValid()
+   * Diz se um valor é uma placa válida, sem criar uma instância e sem lançar exceção.
+   * Placa não tem dígito verificador: só o formato é conferido.
+   *
+   * @example
+   * CarPlate.isValid('ABC-1234') // -> true
+   * CarPlate.isValid('abc1d23') // -> true
+   * CarPlate.isValid(' ABC1234') // -> false
+   */
+  static isValid(value: string): boolean {
+    return CarPlate._matches(value)
   }
 
   /**

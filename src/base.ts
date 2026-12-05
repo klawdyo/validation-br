@@ -44,6 +44,15 @@ export abstract class Base {
   //
 
   /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção
+   *
+   */
+  static isValid(_value: string): boolean {
+    throw new Error('Should implement on child');
+  }
+
+  /**
    * checksum()
    * Calcula o dígito verificador de um número SEM o dígito incluído
    *

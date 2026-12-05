@@ -94,6 +94,19 @@ export class PostalTrackCode extends Base {
   }
 
   /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+   * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+   *
+   * @example
+   * PostalTrackCode.isValid('PN718252423BR') // -> true
+   * PostalTrackCode.isValid(' PN718252423BR') // -> false
+   */
+  static isValid(value: string): boolean {
+    return PostalTrackCode._matches(value) && PostalTrackCode._check(PostalTrackCode._normalize(value));
+  }
+
+  /**
    * fake()
    * Gera um número válido
    *

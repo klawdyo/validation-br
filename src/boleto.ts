@@ -328,6 +328,19 @@ export class Boleto extends Base {
   }
 
   /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+   * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+   *
+   * @example
+   * Boleto.isValid('23793.38128 60007.827136 95000.063305 9 75520000370000') // -> true
+   * Boleto.isValid('23793-38128 60007-827136 95000-063305 9 75520000370000') // -> false
+   */
+  static isValid(value: string): boolean {
+    return Boleto._matches(value) && Boleto._check(Boleto._normalize(value));
+  }
+
+  /**
    * checksum()
    * Calcula o DV geral (Módulo 11) a partir dos 43 dígitos do código de
    * barras SEM o DV geral (banco + moeda + fator de vencimento + valor + campo livre)

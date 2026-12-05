@@ -76,6 +76,20 @@ export class PixKey extends Base {
     return this._instance!.redact();
   }
 
+  /**
+   * isValid()
+   * Diz se um valor é uma chave Pix válida (CPF, CNPJ, chave aleatória, e-mail ou telefone),
+   * sem criar uma instância e sem lançar exceção.
+   *
+   * @example
+   * PixKey.isValid('123.456.789-09') // -> true
+   * PixKey.isValid('fulano@exemplo.com') // -> true
+   * PixKey.isValid(' fulano@exemplo.com') // -> false
+   */
+  static isValid(value: string): boolean {
+    return PixKey.types.some(({ fn }) => fn.isValid(value));
+  }
+
   mask(): string {
     return this._instance!.mask();
   }

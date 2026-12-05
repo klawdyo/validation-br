@@ -124,6 +124,19 @@ export class CAEPF extends Base {
   }
 
   /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+   * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+   *
+   * @example
+   * CAEPF.isValid('411.422.600/001-01') // -> true
+   * CAEPF.isValid('411.422.600/001-02') // -> false
+   */
+  static isValid(value: string): boolean {
+    return CAEPF._matches(value) && CAEPF._check(CAEPF._normalize(value));
+  }
+
+  /**
    * checksum()
    * Calcula o dígito verificador de um número SEM o dígito incluído
    *

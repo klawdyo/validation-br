@@ -125,6 +125,7 @@ describe('ValidateBR', () => {
     
     expect(isPixCopyPaste(pixStone)).toBeTruthy()
     expect(isPixCopyPaste(pixManual)).toBeTruthy()
+    expect(isPixCopyPaste('000201')).toBeFalsy()
   })
   test('Deve importar isPix', () => {
     expect(isPix).toBeDefined()

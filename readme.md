@@ -126,6 +126,11 @@ import { CPF } from 'validation-br/cpf'
 // CommonJS
 const { CPF } = require('validation-br/cpf')
 
+// Diz se o valor é válido, sem criar instância e sem lançar exceção.
+// É o que o atalho isCPF() usa.
+CPF.isValid('906.259.666-51') // -> true
+CPF.isValid(' 906.259.666-51') // -> false (espaço na ponta)
+
 // Cria uma instância validando o número. Aceita string com ou sem máscara.
 // Lança uma exceção (ValidationBRError) se o valor for inválido.
 const cpf = new CPF('906.259.666-51')
@@ -145,7 +150,7 @@ CPF.fake().mask() // -> '199.843.371-46'
 CPF.checksum('906259666') // -> '51'
 ```
 
-O mesmo padrão (`new CPF(value)`, `.mask()`, `CPF.fake()`, `CPF.checksum()`) se repete nos demais módulos, trocando `CPF` pela classe correspondente, com pequenas variações documentadas em cada seção abaixo.
+O mesmo padrão (`CPF.isValid(value)`, `new CPF(value)`, `.mask()`, `CPF.fake()`, `CPF.checksum()`) se repete nos demais módulos, trocando `CPF` pela classe correspondente, com pequenas variações documentadas em cada seção abaixo.
 
 ## Tabela de Conteúdo
 
@@ -966,6 +971,8 @@ Github actions executados nas versões 18, 20, 22 e 24 do Node, buildando e vali
   - Corrigido o `value` de CNH, CAEPF, PIS/PASEP, Renavam, título de eleitor, NUP17, certidão e processo judicial, que guardava espaços e barras aceitos na validação (ex.: `new CNH('771/03745603').value` era `'771/03745603'`)
   - Vazio, curto e longo lançam `InvalidFormatException` (antes `EmptyValueException`, `TooShortException` e `TooLongException`); `Email` e `UUID` também passam a lançar `InvalidFormatException`
   - `isEmail()` não faz mais `trim()`
+  - Adicionado `isValid()` em todas as classes: diz se o valor é válido sem criar instância e sem lançar exceção. Os atalhos `isX()` passam a usá-lo
+  - `Certidao.validate()` e `CarPlate.validate()` estão depreciados; use `Certidao.isValid()` e `CarPlate.isValid()`
 - **04/12/2026**:
   - `CBISinter` foi renomeada para `CIB` (Cadastro Imobiliário Brasileiro). O nome anterior estava errado: a sigla é CIB e o SINTER é o sistema que emite o código. O atalho `isCBISinter` virou `isCIB`, o submódulo `validation-br/cbi_sinter` virou `validation-br/cib` e `cbiSinterSchema` virou `cibSchema`
   - Corrigido o dígito verificador dos códigos só com números (os antigos NIRF), que usam o módulo 11. Antes todo código usava o módulo 31

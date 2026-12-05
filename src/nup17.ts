@@ -109,6 +109,19 @@ export class NUP17 extends Base {
   }
 
   /**
+   * isValid()
+   * Diz se um valor é válido, sem criar uma instância e sem lançar exceção.
+   * Faz os mesmos passos do construtor: formato, limpeza e dígito verificador.
+   *
+   * @example
+   * NUP17.isValid('23037.001380/2021-11') // -> true
+   * NUP17.isValid('23037.001380/2021-12') // -> false
+   */
+  static isValid(value: string): boolean {
+    return NUP17._matches(value) && NUP17._check(NUP17._normalize(value));
+  }
+
+  /**
    * 
    * fake()
    * Gera um número válido
