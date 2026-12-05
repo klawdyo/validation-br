@@ -167,11 +167,18 @@ export class CNPJ extends Base {
    *
    *
    */
-  static fake(options: Partial<FakeInput> = {}): CNPJ {
+  static generate(options: Partial<FakeInput> = {}): CNPJ {
     const num = Random.number(8, true, options?.alphanumeric ?? false);
     
     const fullNumber = `${num}0001`;
     return new CNPJ(`${fullNumber}${CNPJ.checksum(fullNumber)}`);
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(options: Partial<FakeInput> = {}): CNPJ {
+    return CNPJ.generate(options);
   }
 
   //

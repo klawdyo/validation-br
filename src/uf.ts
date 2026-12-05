@@ -300,6 +300,14 @@ export class UF extends Base {
     const random = Random.fromArray<UFItem>(UF._values);
     return new UF(random);
   }
+
+  /**
+   * generate()
+   * Gera uma UF aleatória. É o mesmo que getRandom(), com o nome usado nas outras classes.
+   */
+  static generate(): UF {
+    return UF.getRandom();
+  }
 }
 
 export class NotFoundUFException extends ValidationBRError {

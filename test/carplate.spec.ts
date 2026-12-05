@@ -59,9 +59,9 @@ describe('CarPlate', () => {
     });
   });
 
-  describe('fake', () => {
+  describe('generate', () => {
     test.each([...Array(5)])('Gera fakes sem mascara', () => {
-      expect(CarPlate.fake()).toBeDefined();
+      expect(CarPlate.generate()).toBeDefined();
     });
   });
 

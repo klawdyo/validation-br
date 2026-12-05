@@ -192,12 +192,12 @@ export class JudicialProcess extends Base {
   }
 
   /**
-   * fake()
+   * generate()
    * Gera um número válido
    *
    * @returns {String}
    */
-  static fake(options: Partial<FakeOptions> = {}): JudicialProcess {
+  static generate(options: Partial<FakeOptions> = {}): JudicialProcess {
     const num = Random.number(7, true);
 
     //
@@ -221,6 +221,13 @@ export class JudicialProcess extends Base {
     const finalNumber = insertAtPosition(judicialProcess, checksum, 7);
 
     return new JudicialProcess(finalNumber);
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(options: Partial<FakeOptions> = {}): JudicialProcess {
+    return JudicialProcess.generate(options);
   }
 
   /**

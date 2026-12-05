@@ -46,9 +46,9 @@ describe('NUP17', () => {
     });
   });
 
-  describe('fake', () => {
+  describe('generate', () => {
     test.each([...Array(5)])('Deve gerar fake válido', () => {
-      const result = NUP17.fake();
+      const result = NUP17.generate();
       expect(result).toBeDefined();
     });
   });

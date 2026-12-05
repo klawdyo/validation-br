@@ -52,28 +52,28 @@ describe('PixKey', () => {
 
   describe('Fake', () => {
     test('Deve retornar um valor fake que é um email', () => {
-      const value = PixKey.fake({ type: PixKeys.email });
+      const value = PixKey.generate({ type: PixKeys.email });
       expect(value.type).toBe(PixKeys.email);
     });
     test('Deve retornar um valor fake que é um cpf', () => {
-      const value = PixKey.fake({ type: PixKeys.cpf });
+      const value = PixKey.generate({ type: PixKeys.cpf });
       expect(value.type).toBe(PixKeys.cpf);
     });
     test('Deve retornar um valor fake que é um cnpj', () => {
-      const value = PixKey.fake({ type: PixKeys.cnpj });
+      const value = PixKey.generate({ type: PixKeys.cnpj });
       expect(value.type).toBe(PixKeys.cnpj);
     });
     test('Deve retornar um valor fake que é um phone', () => {
-      const value = PixKey.fake({ type: PixKeys.phone });
+      const value = PixKey.generate({ type: PixKeys.phone });
       expect(value.type).toBe(PixKeys.phone);
     });
     test('Deve retornar um valor fake que é um evp', () => {
-      const value = PixKey.fake({ type: PixKeys.evp });
+      const value = PixKey.generate({ type: PixKeys.evp });
       expect(value.type).toBe(PixKeys.evp);
     });
 
     test.each([...Array(100)])('Deve criar uma chave fake válida', () => {
-      const value = PixKey.fake().toString();
+      const value = PixKey.generate().toString();
       expect(new PixKey(value)).toBeDefined();
     });
   });

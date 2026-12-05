@@ -4,7 +4,7 @@
 
 Biblioteca de validação de documentos pessoais do Brasil com suporte a CPF, CNPJ (numérico e alfanumérico), CAEPF, Título Eleitoral, PIS/PASEP, CNH, Telefone, E-mail, UUID, Placa de Veículo (padrão antigo e Mercosul), Chave Pix e Pix Copia e Cola. Também valida numerações de outros tipos de registros como RENAVAM, Processos Judiciais, Número de Protocolo do Governo Federal, Objetos registrados de Rastreamento dos Correios, CEP, Certidões (matrícula CNJ), Cadastro Imobiliário Brasileiro (CIB) e Boleto Bancário (linha digitável e código de barras).
 
-Validation-BR também permite criação de números fake para facilitar o desenvolvimento e testes, além de aplicar máscaras, ocultar dados sensíveis (`.redact()`) e calcular somente os dígitos verificadores.
+Validation-BR também permite gerar números válidos aleatórios (`generate()`) para facilitar o desenvolvimento e testes, além de aplicar máscaras, ocultar dados sensíveis (`.redact()`) e calcular somente os dígitos verificadores.
 
 O pacote é distribuído com build duplo, compatível tanto com `require` (CommonJS) quanto com `import` (ES Modules), e conta com suporte nativo ao [Standard Schema (v1)](#suporte-ao-standard-schema-v1) sem dependências de runtime.
 
@@ -83,6 +83,8 @@ cpf.value  // -> somente o número, ex.: '90625966651'
 cpf.mask() // -> com máscara, ex.: '906.259.666-51'
 ```
 
+> Desde a 2.6.0, o nome do método é `generate()`. O `fake()` continua funcionando, mas está depreciado e será removido.
+
 ### `mask()` agora é método de instância
 
 `mask()` deixou de ser uma função solta que recebia o valor por parâmetro. Agora é um método da própria instância — só converte o valor que ela já guarda para o formato com máscara, sem receber mais nenhum argumento.
@@ -115,7 +117,7 @@ import { isCPF, isCNPJ } from 'validation-br'
 
 ## Importação de submódulos
 
-Cada tipo de documento também pode ser importado isoladamente. Os submódulos exportam uma classe cujo construtor já valida o valor informado (lançando uma exceção quando ele for inválido), além de métodos estáticos para gerar valores fake e calcular o dígito verificador.
+Cada tipo de documento também pode ser importado isoladamente. Os submódulos exportam uma classe cujo construtor já valida o valor informado (lançando uma exceção quando ele for inválido), além de métodos estáticos para gerar valores válidos aleatórios (`generate()`) e calcular o dígito verificador.
 
 ### Exemplo (CPF)
 
@@ -142,15 +144,15 @@ cpf.toString() // -> '90625966651'
 // Aplica a máscara
 cpf.mask() // -> '906.259.666-51'
 
-// Gera um CPF fake válido (retorna uma instância de CPF)
-CPF.fake() // -> CPF { value: '19984337146' }
-CPF.fake().mask() // -> '199.843.371-46'
+// Gera um CPF válido aleatório (retorna uma instância de CPF)
+CPF.generate() // -> CPF { value: '19984337146' }
+CPF.generate().mask() // -> '199.843.371-46'
 
 // Calcula o dígito verificador a partir dos 9 primeiros dígitos (sem os DVs)
 CPF.checksum('906259666') // -> '51'
 ```
 
-O mesmo padrão (`CPF.isValid(value)`, `new CPF(value)`, `.mask()`, `CPF.fake()`, `CPF.checksum()`) se repete nos demais módulos, trocando `CPF` pela classe correspondente, com pequenas variações documentadas em cada seção abaixo.
+O mesmo padrão (`CPF.isValid(value)`, `new CPF(value)`, `.mask()`, `CPF.generate()`, `CPF.checksum()`) se repete nos demais módulos, trocando `CPF` pela classe correspondente, com pequenas variações documentadas em cada seção abaixo.
 
 ## Tabela de Conteúdo
 
@@ -256,8 +258,8 @@ const cnh = new CNH('624729276-37')
 cnh.value // -> '62472927637'
 cnh.mask() // -> '624729276-37'
 
-// Número fake (retorna uma instância de CNH)
-CNH.fake() // -> CNH { value: '96054094828' }
+// Número aleatório válido (retorna uma instância de CNH)
+CNH.generate() // -> CNH { value: '96054094828' }
 
 // Calcula o DV a partir dos 9 primeiros dígitos
 CNH.checksum('624729276') // -> '37'
@@ -286,9 +288,9 @@ const cnpj = new CNPJ('55.585.709/0001-98')
 cnpj.value // -> '55585709000198'
 cnpj.mask() // -> '55.585.709/0001-98'
 
-// Número fake (aceita opções)
-CNPJ.fake() // -> CNPJ { value: '40620938000129' }
-CNPJ.fake({ alphanumeric: true }).mask() // -> 'WX.BC2.1FX/0001-00'
+// Número aleatório válido (aceita opções)
+CNPJ.generate() // -> CNPJ { value: '40620938000129' }
+CNPJ.generate({ alphanumeric: true }).mask() // -> 'WX.BC2.1FX/0001-00'
 
 // Calcula o DV a partir dos 12 primeiros dígitos
 CNPJ.checksum('555857090001') // -> '98'
@@ -315,8 +317,8 @@ const cpf = new CPF('906.259.666-51')
 cpf.value // -> '90625966651'
 cpf.mask() // -> '906.259.666-51'
 
-// Número fake (retorna uma instância de CPF)
-CPF.fake() // -> CPF { value: '19984337146' }
+// Número aleatório válido (retorna uma instância de CPF)
+CPF.generate() // -> CPF { value: '19984337146' }
 
 // Calcula o DV a partir dos 9 primeiros dígitos
 CPF.checksum('906259666') // -> '51'
@@ -363,8 +365,8 @@ const processo = new JudicialProcess('0011006-07.2016.8.20.0100')
 processo.value // -> '00110060720168200100'
 processo.mask() // -> '0011006-07.2016.8.20.0100'
 
-// Número fake (aceita opções, ex.: { court, subCourt })
-JudicialProcess.fake() // -> JudicialProcess { value: '70795820720189107908' }
+// Número aleatório válido (aceita opções, ex.: { court, subCourt })
+JudicialProcess.generate() // -> JudicialProcess { value: '70795820720189107908' }
 
 // Calcula o DV.
 // Obs.: Antes do cálculo, é necessário que o número do processo não possua o dígito
@@ -399,8 +401,8 @@ const nup = new NUP17('23037.001462/2021-65')
 nup.value // -> '23037001462202165'
 nup.mask() // -> '23037.001462/2021-65'
 
-// Número fake (retorna uma instância de NUP17)
-NUP17.fake() // -> NUP17 { value: '01724452728274812' }
+// Número aleatório válido (retorna uma instância de NUP17)
+NUP17.generate() // -> NUP17 { value: '01724452728274812' }
 
 // Calcula o DV a partir dos 15 primeiros dígitos
 NUP17.checksum('230370014622021') // -> '65'
@@ -427,8 +429,8 @@ const pis = new PIS('712.82677.38-0')
 pis.value // -> '71282677380'
 pis.mask() // -> '712.82677.38-0'
 
-// Número fake (retorna uma instância de PIS)
-PIS.fake() // -> PIS { value: '71476809745' }
+// Número aleatório válido (retorna uma instância de PIS)
+PIS.generate() // -> PIS { value: '71476809745' }
 
 // Calcula o DV a partir dos 10 primeiros dígitos
 PIS.checksum('7128267738') // -> '0'
@@ -460,8 +462,8 @@ const postal = new PostalTrackCode('PN718252423BR')
 postal.value // -> 'PN718252423BR'
 postal.mask() // -> 'PN718252423BR' (apenas normaliza para maiúsculas)
 
-// Número fake (retorna uma instância de PostalTrackCode)
-PostalTrackCode.fake() // -> PostalTrackCode { value: 'AB123456783BR' }
+// Número aleatório válido (retorna uma instância de PostalTrackCode)
+PostalTrackCode.generate() // -> PostalTrackCode { value: 'AB123456783BR' }
 
 // Calcula o DV a partir dos 8 dígitos numéricos (sem letras, sem DV e sem país)
 PostalTrackCode.checksum('71825242') // -> '3'
@@ -488,8 +490,8 @@ const renavam = new Renavam('95059845976')
 renavam.value // -> '95059845976'
 renavam.mask() // -> '9505984597-6'
 
-// Número fake (retorna uma instância de Renavam)
-Renavam.fake() // -> Renavam { value: '95059845976' }
+// Número aleatório válido (retorna uma instância de Renavam)
+Renavam.generate() // -> Renavam { value: '95059845976' }
 
 // Calcula o DV a partir dos 10 primeiros dígitos
 Renavam.checksum('9505984597') // -> '6'
@@ -516,8 +518,8 @@ const titulo = new TituloEleitor('5250.2888.1694')
 titulo.value // -> '525028881694'
 titulo.mask() // -> '5250.2888.1694'
 
-// Número fake (retorna uma instância de TituloEleitor)
-TituloEleitor.fake() // -> TituloEleitor { value: '145023391279' }
+// Número aleatório válido (retorna uma instância de TituloEleitor)
+TituloEleitor.generate() // -> TituloEleitor { value: '145023391279' }
 
 // Calcula o DV a partir dos 10 primeiros dígitos
 TituloEleitor.checksum('5250288816') // -> '94'
@@ -544,8 +546,8 @@ const placa = new CarPlate('ABC1D23')
 placa.value // -> 'ABC1D23'
 placa.mask() // -> 'ABC-1D23'
 
-// Placa fake (retorna uma instância de CarPlate)
-CarPlate.fake() // -> CarPlate { value: 'SSQ1Y19' }
+// Placa aleatória válida (retorna uma instância de CarPlate)
+CarPlate.generate() // -> CarPlate { value: 'SSQ1Y19' }
 ```
 
 > `CarPlate` não possui `checksum()` — placas brasileiras não têm dígito verificador.
@@ -570,9 +572,9 @@ const key = new PixKey('906.259.666-51')
 key.value // -> '90625966651'
 key.type // -> 'cpf'
 
-// Chave fake (aceita { type: 'cpf' | 'cnpj' | 'email' | 'phone' | 'evp' })
-PixKey.fake() // -> PixKey { value: '...' }
-PixKey.fake({ type: 'email' }).value // -> 'wqdbzdhkmp@hotmail.com'
+// Chave aleatória válida (aceita { type: 'cpf' | 'cnpj' | 'email' | 'phone' | 'evp' })
+PixKey.generate() // -> PixKey { value: '...' }
+PixKey.generate({ type: 'email' }).value // -> 'wqdbzdhkmp@hotmail.com'
 
 // Enum com os tipos de chave Pix
 import { PixKeys } from 'validation-br'
@@ -580,7 +582,7 @@ import { PixKeys } from 'validation-br'
 import { PixKeys } from 'validation-br/pix-key'
 
 key.type === PixKeys.cpf // -> true
-PixKey.fake({ type: PixKeys.email })
+PixKey.generate({ type: PixKeys.email })
 ```
 
 ### isPix( `value` )
@@ -685,8 +687,8 @@ boleto.amount // -> 1234.56 (em reais)
 boleto.expiresAt // -> Date, ou null se o boleto não tiver vencimento definido
 boleto.freeField // -> parte livre (25 dígitos), definida por cada banco e não decomposta por este validador
 
-// Boleto fake (aceita opções: bank, amount, expiresAt)
-Boleto.fake({ bank: '341', amount: 1234.56, expiresAt: new Date('2026-12-31') })
+// Boleto aleatório válido (aceita opções: bank, amount, expiresAt)
+Boleto.generate({ bank: '341', amount: 1234.56, expiresAt: new Date('2026-12-31') })
 
 // Calcula o DV geral a partir dos 43 dígitos do código de barras SEM o DV
 Boleto.checksum('3419167700001234568532494297019414080457407') // -> '7'
@@ -713,8 +715,8 @@ const caepf = new CAEPF('411.422.600/001-01')
 caepf.value // -> '41142260000101'
 caepf.mask() // -> '411.422.600/001-01'
 
-// CAEPF fake (retorna uma instância de CAEPF)
-CAEPF.fake() // -> CAEPF { value: '...' }
+// CAEPF aleatório válido (retorna uma instância de CAEPF)
+CAEPF.generate() // -> CAEPF { value: '...' }
 
 // Calcula o DV a partir dos 12 primeiros dígitos (base do CPF + número de ordem)
 CAEPF.checksum('411422600001') // -> '01'
@@ -739,8 +741,8 @@ const cep = new CEP('59066-090')
 cep.value // -> '59066090'
 cep.mask() // -> '59066-090'
 
-// CEP fake (aceita opções, ex.: { uf: 'RN' })
-CEP.fake() // -> CEP { value: '51386528' }
+// CEP aleatório válido (aceita opções, ex.: { uf: 'RN' })
+CEP.generate() // -> CEP { value: '51386528' }
 
 // Descobre a UF a partir do CEP (retorna uma instância de UF)
 CEP.getUFByCEP('59066-090').value // -> 'RN'
@@ -770,18 +772,18 @@ const certidao = new Certidao('104539015520131000120210000123-21')
 certidao.value // -> valor normalizado com 32 dígitos
 certidao.mask() // -> '104539 01 55 2013 1 00012 021 0000123-21'
 
-// Certidão fake (aceita opções)
-Certidao.fake() // -> Certidao { value: '...' }
+// Certidão aleatória válida (aceita opções)
+Certidao.generate() // -> Certidao { value: '...' }
 
 // Calcula o DV a partir dos 30 primeiros dígitos
 Certidao.checksum('827660015520261654035919727867') // -> '31'
 
-// Enums com os tipos de livro e de serviço usados em Certidao.fake()
+// Enums com os tipos de livro e de serviço usados em Certidao.generate()
 import { CertidaoTipoLivro, CertidaoServico } from 'validation-br'
 // ou
 import { CertidaoTipoLivro, CertidaoServico } from 'validation-br/certidao'
 
-Certidao.fake({ tipoLivro: CertidaoTipoLivro.Nascimento, servico: CertidaoServico.RegistroCivilPessoasNaturais })
+Certidao.generate({ tipoLivro: CertidaoTipoLivro.Nascimento, servico: CertidaoServico.RegistroCivilPessoasNaturais })
 ```
 
 ### isCIB( `value` )
@@ -879,8 +881,8 @@ isEmail('foo@bar') //-> false
 const email = new Email('Foo@Bar.com')
 email.value // -> 'foo@bar.com' (normalizado para minúsculas)
 
-// E-mail fake (retorna uma instância de Email)
-Email.fake() // -> Email { value: 'wqdbzdhkmp@hotmail.com' }
+// E-mail aleatório válido (retorna uma instância de Email)
+Email.generate() // -> Email { value: 'wqdbzdhkmp@hotmail.com' }
 ```
 
 > `Email` não possui `mask()` nem `checksum()` — chamar `.mask()` lança uma exceção (`Method not implemented`).
@@ -907,9 +909,9 @@ phone.value // -> '+5511987654321'
 phone.mask() // -> '11 987654321'
 phone.mask({ withCountry: true }) // -> '+55 11 987654321'
 
-// Telefone fake (aceita opções: isMobile, isLandline, ddd)
-Phone.fake() // -> Phone { value: '+5541986794955' }
-Phone.fake({ isMobile: true, ddd: '84' })
+// Telefone aleatório válido (aceita opções: isMobile, isLandline, ddd)
+Phone.generate() // -> Phone { value: '+5541986794955' }
+Phone.generate({ isMobile: true, ddd: '84' })
 ```
 
 > `Phone` não possui `checksum()` — telefones brasileiros não têm dígito verificador.
@@ -937,8 +939,8 @@ const uuid = new UUID('550e8400-e29b-41d4-a716-446655440000')
 uuid.value // -> '550e8400e29b41d4a716446655440000'
 uuid.mask() // -> '550e8400-e29b-41d4-a716-446655440000'
 
-// UUID fake (retorna uma instância de UUID)
-UUID.fake() // -> UUID { value: '...' }
+// UUID aleatório válido (retorna uma instância de UUID)
+UUID.generate() // -> UUID { value: '...' }
 ```
 
 > `UUID` não possui `checksum()` — UUIDs não têm dígito verificador.
@@ -973,11 +975,12 @@ Github actions executados nas versões 18, 20, 22 e 24 do Node, buildando e vali
   - `isEmail()` não faz mais `trim()`
   - Adicionado `isValid()` em todas as classes: diz se o valor é válido sem criar instância e sem lançar exceção. Os atalhos `isX()` passam a usá-lo
   - `Certidao.validate()` e `CarPlate.validate()` estão depreciados; use `Certidao.isValid()` e `CarPlate.isValid()`
+  - Adicionado `generate()` em todas as classes, que gera um valor válido aleatório. `fake()` está depreciado e será removido; ele continua funcionando e chama o `generate()`. A `UF` ganhou `generate()`, igual ao `getRandom()`
 - **04/12/2026**:
   - `CBISinter` foi renomeada para `CIB` (Cadastro Imobiliário Brasileiro). O nome anterior estava errado: a sigla é CIB e o SINTER é o sistema que emite o código. O atalho `isCBISinter` virou `isCIB`, o submódulo `validation-br/cbi_sinter` virou `validation-br/cib` e `cbiSinterSchema` virou `cibSchema`
   - Corrigido o dígito verificador dos códigos só com números (os antigos NIRF), que usam o módulo 11. Antes todo código usava o módulo 31
   - Validação estrita: o formato é conferido antes do dígito verificador, e as letras I, L, O e U, além de espaços e pontos, passam a ser rejeitados
-  - Adicionado `CIB.generate()`. `CIB.fake()` está depreciado e será removido
+  - Adicionado `CIB.generate()`. `CIB.generate()` está depreciado e será removido
 - **12/09/2026**:
   - Adicionadas as validações `PixKey` (chave Pix) e `PixCopyPaste` (Pix Copia e Cola), com seção própria no README (`isPixKey`, `isPixCopyPaste`)
   - Adicionados os atalhos `isBoleto`, `isCAEPF`, `isCEP`, `isCertidao`, `isCBISinter` e `isUF`, que faltavam para essas classes

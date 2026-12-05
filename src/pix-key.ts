@@ -101,15 +101,15 @@ export class PixKey extends Base {
   //
 
   /**
-   * Gera uma chave fake 
+   * Gera uma chave válida aleatória
    */
-  static fake(options: PixKeyOptions = {}): PixKey {
+  static generate(options: PixKeyOptions = {}): PixKey {
 
     const fn = options.type
       ? PixKey.types.find(({ type }) => type == options.type)!.fn
       : Random.fromArray([CNPJ, CPF, Phone, Email, UUID])
 
-    return new PixKey(fn.fake())
+    return new PixKey(fn.generate())
 
     // let fn;
 
@@ -123,7 +123,14 @@ export class PixKey extends Base {
     //     fn = Random.fromArray([CNPJ, CPF, Phone, Email, UUID])
     // }
 
-    // return new PixKey(fn.fake().toString());
+    // return new PixKey(fn.generate().toString());
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(options: PixKeyOptions = {}): PixKey {
+    return PixKey.generate(options);
   }
 
 

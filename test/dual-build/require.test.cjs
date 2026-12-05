@@ -13,9 +13,12 @@ assert.strictEqual(typeof CPF, 'function');
 assert.strictEqual(typeof cpfSchema, 'function');
 assert.strictEqual(typeof createSchema, 'function');
 
-const fakeCpf = CPF.fake().toString();
+const fakeCpf = CPF.generate().toString();
 assert.strictEqual(isCPF(fakeCpf), true);
 assert.strictEqual(isCPF('00000000000'), false);
+assert.strictEqual(CPF.isValid(fakeCpf), true);
+assert.strictEqual(CPF.isValid(` ${fakeCpf}`), false);
+assert.strictEqual(isCPF(CPF.fake().toString()), true); // fake() depreciado continua funcionando
 
 const schemaResult = cpfSchema()['~standard'].validate(fakeCpf);
 assert.strictEqual(schemaResult.value, fakeCpf);

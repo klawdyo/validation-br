@@ -203,7 +203,7 @@ export class Certidao extends Base {
     /**
      * Gera uma instância de Certidao válida com dados aleatórios ou específicos
      */
-    public static fake(options: FakeCertidaoOptions = {}): Certidao {
+    public static generate(options: FakeCertidaoOptions = {}): Certidao {
         const pad = (n: number | string, size: number) => n.toString().padStart(size, '0');
 
         const cns = options.cns ? pad(options.cns, 6) : pad(Math.floor(Math.random() * 999999), 6);
@@ -219,6 +219,13 @@ export class Certidao extends Base {
         const dv = Certidao.checksum(base30);
 
         return new Certidao(base30 + dv);
+    }
+
+    /**
+     * @deprecated Use generate(). Será removido em uma versão futura.
+     */
+    public static fake(options: FakeCertidaoOptions = {}): Certidao {
+        return Certidao.generate(options);
     }
 
     //

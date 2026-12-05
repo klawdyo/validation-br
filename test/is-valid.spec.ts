@@ -25,7 +25,7 @@ import { UUID } from '../src/uuid';
 
 type Validator = {
   isValid: (value: string) => boolean;
-  fake: () => { value: string; mask: () => string };
+  generate: () => { value: string; mask: () => string };
   new (value: string): unknown;
 };
 
@@ -52,9 +52,9 @@ const CLASSES: Record<string, Validator> = {
   UUID: UUID as unknown as Validator,
 };
 
-/** Valor aleatório válido de cada classe (a UF usa getRandom()). */
+/** Valor aleatório válido de cada classe. */
 function random(cls: Validator) {
-  return (cls as unknown) === UF ? UF.getRandom() : cls.fake();
+  return cls.generate();
 }
 
 /**

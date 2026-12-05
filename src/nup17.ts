@@ -123,17 +123,24 @@ export class NUP17 extends Base {
 
   /**
    * 
-   * fake()
+   * generate()
    * Gera um número válido
    *
    */
-  static fake(): NUP17 {
+  static generate(): NUP17 {
     const orgao = Random.number(5, true);
     const sequencial = Random.number(6, true);
     const ano = Random.between(2020, new Date().getFullYear());
 
     const fake = `${orgao}${sequencial}${ano}`;
     return new NUP17(`${fake}${NUP17.checksum(fake)}`);
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(): NUP17 {
+    return NUP17.generate();
   }
 
   /**

@@ -149,12 +149,19 @@ export class CEP extends Base {
    * - Deve criar um fake dentro de uma faixa
    *
    */
-  static fake(options: Partial<ValidationOptions> = {}): CEP {
+  static generate(options: Partial<ValidationOptions> = {}): CEP {
     if (options.uf) {
       return CEP.getRandomByUF(options.uf);
     } else {
       return new CEP(Random.number(8, true));
     }
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(options: Partial<ValidationOptions> = {}): CEP {
+    return CEP.generate(options);
   }
 
   //

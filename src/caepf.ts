@@ -160,9 +160,16 @@ export class CAEPF extends Base {
    *
    *
    */
-  static fake(): CAEPF {
+  static generate(): CAEPF {
     const base = Random.number(12, true);
     return new CAEPF(`${base}${CAEPF.checksum(base)}`);
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(): CAEPF {
+    return CAEPF.generate();
   }
 
   //

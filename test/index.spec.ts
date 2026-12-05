@@ -140,22 +140,22 @@ describe('ValidateBR', () => {
 
   test('Deve importar isBoleto', () => {
     expect(isBoleto).toBeDefined()
-    expect(isBoleto(Boleto.fake().value)).toBeTruthy()
+    expect(isBoleto(Boleto.generate().value)).toBeTruthy()
   })
 
   test('Deve importar isCAEPF', () => {
     expect(isCAEPF).toBeDefined()
-    expect(isCAEPF(CAEPF.fake().value)).toBeTruthy()
+    expect(isCAEPF(CAEPF.generate().value)).toBeTruthy()
   })
 
   test('Deve importar isCEP', () => {
     expect(isCEP).toBeDefined()
-    expect(isCEP(CEP.fake().value)).toBeTruthy()
+    expect(isCEP(CEP.generate().value)).toBeTruthy()
   })
 
   test('Deve importar isCertidao', () => {
     expect(isCertidao).toBeDefined()
-    expect(isCertidao(Certidao.fake().value)).toBeTruthy()
+    expect(isCertidao(Certidao.generate().value)).toBeTruthy()
   })
 
   test('Deve importar isCIB', () => {

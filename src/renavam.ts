@@ -105,9 +105,16 @@ export class Renavam extends Base {
    * Gera um número válido
    *
    */
-  static fake(): Renavam {
+  static generate(): Renavam {
     const value = Random.number(10, true);
     return new Renavam(`${value}${Renavam.checksum(value)}`);
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(): Renavam {
+    return Renavam.generate();
   }
 
   /**

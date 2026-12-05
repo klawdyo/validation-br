@@ -177,7 +177,7 @@ export class Phone extends Base {
    * Gera um número fake
    *
    */
-  static fake(config?: Partial<FakeSettings>): Phone {
+  static generate(config?: Partial<FakeSettings>): Phone {
     // Se definir um DDD pro fake, ele precisa existir
     const inputInvalidDDD = config?.ddd && !Phone._ddds.includes(config?.ddd);
     if (inputInvalidDDD) throw new DDDNotFoundException();
@@ -200,6 +200,13 @@ export class Phone extends Base {
     const phone = `+55${ddd}${firstPart}${number}`;
 
     return new Phone(phone);
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(config?: Partial<FakeSettings>): Phone {
+    return Phone.generate(config);
   }
 
   //

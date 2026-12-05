@@ -131,14 +131,21 @@ export class CPF extends Base {
   }
 
   /**
-   * fake()
+   * generate()
    * Gera um número válido
    *
    * @returns {String}
    */
-  static fake(): CPF {
+  static generate(): CPF {
     const num = Random.number(9, true);
     return new CPF(`${num}${CPF.checksum(num)}`);
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(): CPF {
+    return CPF.generate();
   }
 
   /**

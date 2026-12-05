@@ -355,9 +355,9 @@ export class Boleto extends Base {
   }
 
   /**
-   * Gera um boleto fake válido
+   * Gera um boleto válido aleatório
    */
-  static fake(options: Partial<FakeBoletoOptions> = {}): Boleto {
+  static generate(options: Partial<FakeBoletoOptions> = {}): Boleto {
     const bank = options.bank ?? Random.number(3, true);
     const currency = '9';
     const expirationFactor = options.expiresAt
@@ -376,6 +376,13 @@ export class Boleto extends Base {
     const barcode = `${bank}${currency}${generalChecksum}${expirationFactor}${amount}${freeField}`;
 
     return new Boleto(Boleto.barcodeToLinhaDigitavel(barcode));
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(options: Partial<FakeBoletoOptions> = {}): Boleto {
+    return Boleto.generate(options);
   }
 
   // ////////////////////////////////////////////

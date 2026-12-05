@@ -62,7 +62,16 @@ export abstract class Base {
   }
 
   /**
+   * Deve gerar um valor válido aleatório
+   */
+  static generate(_options?: unknown): unknown {
+    throw new Error('Should implement on child');
+  }
+
+  /**
    * Deve gerar um número fake no padrão
+   *
+   * @deprecated Use generate(). Será removido em uma versão futura.
    */
   static fake(_options?: unknown): unknown {
     throw new Error('Should implement on child');

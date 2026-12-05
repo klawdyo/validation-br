@@ -48,14 +48,14 @@ describe('JudicialProcess', () => {
 
   describe('fake()', () => {
     test.each([...Array(5)])('Deve gerar um fake válido', () => {
-      const result = JudicialProcess.fake();
+      const result = JudicialProcess.generate();
       expect(result).toBeDefined();
     });
 
     test.each([...Array(5)])(
       'Deve gerar um fake válido com o órgão definido',
       () => {
-        const result = JudicialProcess.fake({ court: '3' });
+        const result = JudicialProcess.generate({ court: '3' });
         expect(result).toBeDefined();
         expect(result.court).toBe('3');
       }
@@ -64,7 +64,7 @@ describe('JudicialProcess', () => {
     test.each([...Array(5)])(
       'Deve gerar um fake válido com o tribunal definido',
       () => {
-        const result = JudicialProcess.fake({ subCourt: '13' });
+        const result = JudicialProcess.generate({ subCourt: '13' });
         expect(result).toBeDefined();
         expect(result.subCourt).toBe('13');
       }
@@ -73,7 +73,7 @@ describe('JudicialProcess', () => {
     test.each([...Array(5)])(
       'Deve gerar um fake válido com o ano definido',
       () => {
-        const result = JudicialProcess.fake({ year: '2024' });
+        const result = JudicialProcess.generate({ year: '2024' });
         expect(result).toBeDefined();
         expect(result.year).toBe('2024');
       }
@@ -82,7 +82,7 @@ describe('JudicialProcess', () => {
     test.each([...Array(5)])(
       'Deve gerar um fake válido com a unidade de origem definida',
       () => {
-        const result = JudicialProcess.fake({ origin: '1313' });
+        const result = JudicialProcess.generate({ origin: '1313' });
         expect(result).toBeDefined();
         expect(result.origin).toBe('1313');
       }
@@ -102,7 +102,7 @@ describe('JudicialProcess', () => {
     ])(
       'Deve lançar erro quando tenta criar fake com valores pré-definidos inválidos %s',
       (input) => {
-        expect(() => JudicialProcess.fake(input)).toThrow();
+        expect(() => JudicialProcess.generate(input)).toThrow();
       }
     );
   });

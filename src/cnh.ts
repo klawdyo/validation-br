@@ -154,9 +154,16 @@ export class CNH extends Base {
    * Cria uma instância com um número válido aleatório
    *
    */
-  static fake(): CNH {
+  static generate(): CNH {
     const base = Random.number(9, true);
     return new CNH(`${base}${CNH.checksum(base)}`);
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(): CNH {
+    return CNH.generate();
   }
 
   //

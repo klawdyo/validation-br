@@ -52,9 +52,9 @@ describe('TituloEleitor', () => {
     });
   });
 
-  describe('fake', () => {
-    test.each([...Array(5)])('fake() - Gera fakes sem máscara', () => {
-      const result = TituloEleitor.fake();
+  describe('generate', () => {
+    test.each([...Array(5)])('generate() - Gera fakes sem máscara', () => {
+      const result = TituloEleitor.generate();
       expect(result).toBeDefined();
     });
   });

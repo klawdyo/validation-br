@@ -77,9 +77,20 @@ export class Email extends Base {
     return Email._matches(value);
   }
 
-  static fake(): Email {
+  /**
+   * generate()
+   * Gera um e-mail válido aleatório.
+   */
+  static generate(): Email {
     const servers = ['gmail.com', 'hotmail.com'];
     return new Email(`${Random.alpha(10)}@${Random.fromArray(servers)}`);
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(): Email {
+    return Email.generate();
   }
 }
 

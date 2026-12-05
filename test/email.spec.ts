@@ -65,9 +65,9 @@ describe('Email', () => {
     );
   });
 
-  describe('fake', () => {
+  describe('generate', () => {
     test('Deve definir um email fake', () => {
-      const email = Email.fake();
+      const email = Email.generate();
 
       expect(email).toBeInstanceOf(Email);
       expect(new Email(email.toString())).toBeDefined();

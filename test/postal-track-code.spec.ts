@@ -54,9 +54,9 @@ describe('PostalTrackCode', () => {
     });
   });
 
-  describe('fake', () => {
+  describe('generate', () => {
     test.each([...Array(5)])('deve gerar fakes válidos', () => {
-      const result = PostalTrackCode.fake();
+      const result = PostalTrackCode.generate();
       expect(result).toBeDefined();
     });
   });

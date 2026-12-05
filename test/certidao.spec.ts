@@ -5,7 +5,7 @@ describe('Certidao', () => {
 
     test('deve normalizar o valor no construtor', () => {
         // Gera um válido
-        const fake = Certidao.fake();
+        const fake = Certidao.generate();
         // Formata manualmente para testar a remoção
         const formatted = fake.value.replace(/^(\d{6})(\d{2})(\d{2})/, '$1.$2-$3-'); // formatação parcial
 
@@ -35,7 +35,7 @@ describe('Certidao', () => {
 
     test('deve aplicar a máscara corretamente', () => {
         // Usar um válido para não lançar erro
-        const fake = Certidao.fake();
+        const fake = Certidao.generate();
         const v = fake.value;
         // Máscara: 000000 00 00 0000 0 00000 000 0000000 00
         //          012345 67 89 0123 4 56789 012 3456789 01
@@ -46,7 +46,7 @@ describe('Certidao', () => {
 
     test('o método fake deve respeitar os parâmetros fornecidos', () => {
         const anoPretendido = 1995;
-        const cert = Certidao.fake({
+        const cert = Certidao.generate({
             ano: anoPretendido,
             servico: CertidaoServico.RegistroImoveis
         });
@@ -57,7 +57,7 @@ describe('Certidao', () => {
     });
 
     test('Gera um fake válido com parâmetros', () => {
-        const fake = Certidao.fake({
+        const fake = Certidao.generate({
             cns: '1234',
             acervo: '1',
             servico: CertidaoServico.RegistroCivilPessoasNaturais,
@@ -76,7 +76,7 @@ describe('Certidao', () => {
     })
 
     test('deve retornar string pura no toString()', () => {
-        const fake = Certidao.fake();
+        const fake = Certidao.generate();
         expect(fake.toString()).toBe(fake.value);
     });
 

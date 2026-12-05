@@ -50,9 +50,20 @@ export class UUID extends Base {
   // STATIC
   //
 
-  static fake(): UUID {
+  /**
+   * generate()
+   * Gera um UUID v4 válido aleatório.
+   */
+  static generate(): UUID {
     const variant = Random.fromArray(['8', '9', 'a', 'b']);
     return new UUID(`${Random.number(8, true)}-${Random.number(4, true)}-4${Random.number(3, true)}-${variant}${Random.alpha(3, false, true)}-${Random.number(12, true)}`);
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(): UUID {
+    return UUID.generate();
   }
 
   //

@@ -130,15 +130,22 @@ export class TituloEleitor extends Base {
   }
 
   /**
-   * fake()
+   * generate()
    * Gera um número válido
    *
    * @returns {String}
    */
-  static fake(): TituloEleitor {
+  static generate(): TituloEleitor {
     const num = Random.number(8, true);
     const uf = Random.between(1, 28).toString().padStart(2, '0')
     return new TituloEleitor(`${num}${uf}${TituloEleitor.checksum(num + uf)}`);
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(): TituloEleitor {
+    return TituloEleitor.generate();
   }
 
   /**

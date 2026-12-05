@@ -109,8 +109,19 @@ export class CarPlate extends Base {
     throw new NoChecksumException();
   }
 
-  static fake(): CarPlate {
+  /**
+   * generate()
+   * Gera uma placa válida aleatória (padrão antigo ou Mercosul).
+   */
+  static generate(): CarPlate {
     const fake = `${Random.alpha(3)}${Random.number(1)}${Random.alpha()}${Random.number(2, true)}`;
     return new CarPlate(fake)
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(): CarPlate {
+    return CarPlate.generate();
   }
 }

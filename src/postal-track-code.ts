@@ -107,17 +107,24 @@ export class PostalTrackCode extends Base {
   }
 
   /**
-   * fake()
+   * generate()
    * Gera um número válido
    *
    */
-  static fake(): PostalTrackCode {
+  static generate(): PostalTrackCode {
     const num = Random.number(8, true);
     const letter = `${Random.alpha(2)}`;
 
     return new PostalTrackCode(
       `${letter}${num}${PostalTrackCode.checksum(num)}BR`
     );
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(): PostalTrackCode {
+    return PostalTrackCode.generate();
   }
 
   /**

@@ -108,15 +108,22 @@ export class PIS extends Base {
   }
 
   /**
-   * fake()
+   * generate()
    * Gera um número válido
    *
    * @returns {String}
    */
-  static fake(): PIS {
+  static generate(): PIS {
     const num = Random.number(10, true)
 
     return new PIS(`${num}${PIS.checksum(num)}`)
+  }
+
+  /**
+   * @deprecated Use generate(). Será removido em uma versão futura.
+   */
+  static fake(): PIS {
+    return PIS.generate();
   }
 
   /**
