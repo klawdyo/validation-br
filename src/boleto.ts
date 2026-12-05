@@ -107,12 +107,27 @@ export class Boleto extends Base {
   private _amount!: string;
   private _freeField!: string;
 
+  /**
+   * Formatos aceitos:
+   * - código de barras: 44 dígitos, sem separadores;
+   * - linha digitável: 47 dígitos, só números ou com o ponto no meio dos campos 1, 2 e 3
+   *   e os espaços entre os campos, como no padrão da FEBRABAN.
+   * Ex.: `23793.38128 60007.827136 95000.063305 9 75520000370000`
+   */
+  private static readonly _pattern =
+    /^(\d{44}|\d{5}\.?\d{5} ?\d{5}\.?\d{6} ?\d{5}\.?\d{6} ?\d ?\d{14})$/;
+
   constructor(protected _value: string) {
     super(_value);
 
-    this.normalize();
+    // O formato é conferido antes de qualquer limpeza, com o valor exatamente como chegou
+    if (!Boleto._matches(this._value)) {
+      throw new InvalidFormatException();
+    }
 
-    if (!this.validate()) {
+    this._value = Boleto._normalize(this._value);
+
+    if (!Boleto._check(this._value)) {
       throw new InvalidChecksumException();
     }
 
@@ -170,27 +185,41 @@ export class Boleto extends Base {
   //
   //
 
-  protected normalize(): void {
-    this._value = this._value.replace(/\D/g, '');
+  /**
+   * _matches()
+   * Confere se o valor é um código de barras ou uma linha digitável no formato aceito.
+   * Não aceita letras, espaços nas pontas nem separadores fora do lugar.
+   * Usa a string original, por isso deve rodar antes do _normalize().
+   */
+  private static _matches(value: string): boolean {
+    return typeof value === 'string' && Boleto._pattern.test(value);
   }
 
   /**
-   * validate()
-   * Identifica se o valor é uma linha digitável (47) ou um código de barras (44)
-   * e delega para a validação específica de cada formato.
+   * _normalize()
+   * Remove os pontos e os espaços da linha digitável.
+   * Só deve receber um valor que já passou pelo _matches().
    */
-  protected validate(): boolean {
-    if (this._value.length === 47) return this.validateLinhaDigitavel(this._value);
-    if (this._value.length === 44) return this.validateBarcode(this._value);
+  private static _normalize(value: string): string {
+    return value.replace(/[. ]/g, '');
+  }
 
-    throw new InvalidFormatException();
+  /**
+   * _check()
+   * Identifica se o valor é uma linha digitável (47) ou um código de barras (44)
+   * e confere os dígitos verificadores de cada formato.
+   */
+  private static _check(value: string): boolean {
+    if (value.length === 47) return Boleto._checkLinhaDigitavel(value);
+
+    return Boleto._checkBarcode(value);
   }
 
   /**
    * Valida um código de barras (44 dígitos): recalcula o DV geral (Módulo 11)
    * sobre os outros 43 dígitos e compara com o DV informado.
    */
-  private validateBarcode(value: string): boolean {
+  private static _checkBarcode(value: string): boolean {
     const bank = value.substring(0, 3);
     const currency = value.substring(3, 4);
     const generalChecksum = value.substring(4, 5);
@@ -208,7 +237,7 @@ export class Boleto extends Base {
    * um dos 3 campos e, a partir deles, o DV geral (Módulo 11), comparando ambos
    * com os dígitos informados.
    */
-  private validateLinhaDigitavel(value: string): boolean {
+  private static _checkLinhaDigitavel(value: string): boolean {
     const field1Body = value.substring(0, 9);
     const field1Checksum = value.substring(9, 10);
     const field2Body = value.substring(10, 20);

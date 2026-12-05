@@ -64,7 +64,6 @@
 
 import { EmptyValueException, InvalidChecksumException, InvalidFormatException } from './_exceptions/ValidationBRError';
 import { Base } from './base';
-import { clearValue } from './_helpers/utils';
 
 export enum CertidaoTipoLivro {
     Nascimento = '1',
@@ -100,31 +99,37 @@ export interface FakeCertidaoOptions {
 export class Certidao extends Base {
     protected _mask = '000000 00 00 0000 0 00000 000 0000000 00';
 
+    /**
+     * Formato aceito: 32 dígitos, só números ou com os grupos da matrícula separados
+     * por espaço, ponto ou hífen (um separador opcional entre cada grupo).
+     * Grupos: cartório (6), acervo (2), serviço (2), ano (4), tipo do livro (1),
+     * livro (5), folha (3), termo (7) e DV (2).
+     * Ex.: `104539 01 55 2013 1 00012 021 0000123 21` ou `104539.01.55.2013.1.00012.021.0000123-21`
+     */
+    private static readonly _pattern =
+        /^\d{6}[ .-]?\d{2}[ .-]?\d{2}[ .-]?\d{4}[ .-]?\d[ .-]?\d{5}[ .-]?\d{3}[ .-]?\d{7}[ .-]?\d{2}$/;
+
     constructor(protected _value: string) {
         super(_value);
-        this.normalize();
 
-        if (!this.validate()) {
+        // O formato é conferido antes de qualquer limpeza, com o valor exatamente como chegou
+        if (!Certidao._matches(this._value)) {
+            throw new InvalidFormatException();
+        }
+
+        this._value = Certidao._normalize(this._value);
+
+        if (!Certidao._check(this._value)) {
             throw new InvalidChecksumException();
         }
     }
 
-    protected normalize(): void {
-        this._value = this._value.replace(/([. -])/g, '');
-    }
-
     /**
-     * Valida se a certidão atual possui o DV correto e tamanho 32
+     * Valida se a certidão atual possui o DV correto.
+     * Como o construtor já rejeita uma certidão inválida, sempre devolve true numa instância.
      */
     public validate(): boolean {
-        const certidao = clearValue(this._value, 32, {
-            rejectEmpty: true,
-            rejectIfLonger: true,
-            rejectIfShorter: true,
-            rejectEqualSequence: false, // 32 digits can possibly have sequences, though unlikely to be ALL same.
-        });
-
-        return Certidao.checksum(certidao.substring(0, 30)) === certidao.substring(30, 32);
+        return Certidao._check(this._value);
     }
 
     /**
@@ -199,5 +204,39 @@ export class Certidao extends Base {
         const dv = Certidao.checksum(base30);
 
         return new Certidao(base30 + dv);
+    }
+
+    //
+    //
+    //
+    //
+    //
+    //
+
+    /**
+     * _matches()
+     * Confere se o valor segue o formato da certidão. Não aceita barras nem espaços nas pontas.
+     * Usa a string original, por isso deve rodar antes do _normalize().
+     */
+    private static _matches(value: string): boolean {
+        return typeof value === 'string' && Certidao._pattern.test(value);
+    }
+
+    /**
+     * _normalize()
+     * Remove os espaços, os pontos e os hífens.
+     * Só deve receber um valor que já passou pelo _matches().
+     */
+    private static _normalize(value: string): string {
+        return value.replace(/[ .-]/g, '');
+    }
+
+    /**
+     * _check()
+     * Compara os 2 dígitos verificadores com os calculados.
+     * Recebe a certidão normalizada, com 32 dígitos.
+     */
+    private static _check(value: string): boolean {
+        return Certidao.checksum(value.substring(0, 30)) === value.substring(30, 32);
     }
 }

@@ -39,8 +39,13 @@
  * @returns {Boolean}
  */
 
-import  { EmptyValueException, InvalidChecksumException, InvalidFormatException } from './_exceptions/ValidationBRError'
-import { sumElementsByMultipliers, sumToDV, clearValue } from './_helpers/utils'
+import {
+  EmptyValueException,
+  InvalidChecksumException,
+  InvalidFormatException,
+  RepeatedSequenceException,
+} from './_exceptions/ValidationBRError';
+import { sumElementsByMultipliers, sumToDV, checkRepeatedSequence } from './_helpers/utils'
 
 import { Base } from "./base";
 import { Random } from './_helpers/random';
@@ -48,43 +53,29 @@ import { Random } from './_helpers/random';
 export class PIS extends Base {
   protected _mask = '000.00000.00-0';
 
+  /**
+   * 11 dígitos, com ou sem os pontos e o hífen da máscara.
+   * Ex.: `237.95127.95-8` ou `23795127958`
+   */
+  private static readonly _pattern = /^\d{3}\.?\d{5}\.?\d{2}-?\d$/;
+
   constructor(protected _value: string) {
     super(_value);
-    this.normalize();
 
-    if (!this.validate()) {
+    // O formato é conferido antes de qualquer limpeza, com o valor exatamente como chegou
+    if (!PIS._matches(this._value)) {
+      throw new InvalidFormatException();
+    }
+
+    this._value = PIS._normalize(this._value);
+
+    if (checkRepeatedSequence(this._value)) {
+      throw new RepeatedSequenceException();
+    }
+
+    if (!PIS._check(this._value)) {
       throw new InvalidChecksumException();
     }
-  }
-
-  //
-  //
-  //
-  //
-  //
-  //
-
-  protected normalize(): void {
-    this._value = this._value.replace(/([.-])/g, '');
-  }
-
-  /**
-   * validate()
-   * Valida se um número é válido e
-   * retorna uma exceção se não estiver
-   *
-   * @param {String|Number} value Número a ser validado
-   * @returns {Boolean}
-   */
-  protected validate(): boolean {
-    const pis = clearValue(this._value, 11, {
-      rejectEmpty: true,
-      rejectIfLonger: true,
-      rejectEqualSequence: true,
-      rejectIfShorter: true
-    })
-  
-    return PIS.checksum(pis.substring(0,10)) === pis.substring(10, 11);
   }
 
   //
@@ -128,6 +119,43 @@ export class PIS extends Base {
   
     return String(sumToDV(sum))
     
+  }
+
+  //
+  //
+  //
+  //
+  //
+  //
+
+  /**
+   * _matches()
+   * Confere se o valor segue o formato do PIS/PASEP. Não aceita espaços nem barras.
+   * Usa a string original, por isso deve rodar antes do _normalize().
+   */
+  private static _matches(value: string): boolean {
+    return typeof value === 'string' && PIS._pattern.test(value);
+  }
+
+  /**
+   * _normalize()
+   * Remove os pontos e o hífen.
+   * Só deve receber um valor que já passou pelo _matches().
+   */
+  private static _normalize(value: string): string {
+    return value.replace(/[.-]/g, '');
+  }
+
+  /**
+   * _check()
+   * Rejeita sequências repetidas e compara o dígito verificador informado com o calculado.
+   * Recebe o valor normalizado, com 11 caracteres.
+   */
+  private static _check(value: string): boolean {
+    return (
+      !checkRepeatedSequence(value) &&
+      PIS.checksum(value.substring(0, 10)) === value.substring(10, 11)
+    );
   }
 }
 

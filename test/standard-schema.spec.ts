@@ -1,7 +1,6 @@
 import type { StandardSchemaV1 as OfficialStandardSchemaV1 } from '@standard-schema/spec';
 import { expectTypeOf } from 'vitest';
 import ValidationBRError, {
-  EmptyValueException,
   InvalidChecksumException,
   InvalidFormatException,
 } from '../src/_exceptions/ValidationBRError';
@@ -94,9 +93,10 @@ describe('Standard Schema v1', () => {
     test('deve retornar a mensagem original da ValidationBRError quando não houver mensagem customizada', () => {
       const schema = createSchema(CPF);
 
+      // Vazio é formato inválido, como no CIB
       const emptyResult = schema['~standard'].validate('');
       expect(emptyResult).toEqual({
-        issues: [{ message: new EmptyValueException().message }],
+        issues: [{ message: new InvalidFormatException().message }],
       });
 
       const invalidDvResult = schema['~standard'].validate('906.259.666-52');
@@ -117,7 +117,7 @@ describe('Standard Schema v1', () => {
     test('deve aceitar mensagem customizada como função recebendo ValidationBRError', () => {
       const schema = createSchema(CPF, {
         message: (error) =>
-          error instanceof EmptyValueException
+          error instanceof InvalidFormatException
             ? 'Informe o CPF'
             : `Erro no CPF: ${error.message}`,
       });

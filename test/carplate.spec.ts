@@ -10,7 +10,6 @@ describe('CarPlate', () => {
       'AAA-0F00',
       'AbA0F00',
       'abc-0h00',
-      'abc-0h00 ',
     ])('A placa %s deve ser válida', (input) => {
       expect(new CarPlate(input)).toBeDefined();
     });

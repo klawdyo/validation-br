@@ -40,17 +40,18 @@ export class PixKey extends Base {
 
 
   constructor(value: string | PixTypeFn) {
-    super(typeof value == 'string' ? value : value.value);
+    super(typeof value == 'string' ? value : value?.value);
 
     if (typeof value == 'string') {
-      this.normalize();
-
+      // Sem trim(): cada tipo de chave confere o próprio formato, e espaço nas pontas é rejeitado
       if (!this.validate()) {
         throw new InvalidFormatException();
       }
-    } else {
+    } else if (PixKey.types.some(({ fn }) => value instanceof fn)) {
       this._instance = value;
       this._type = this.getTypeFromInstance();
+    } else {
+      throw new InvalidFormatException();
     }
   }
 
@@ -120,18 +121,11 @@ export class PixKey extends Base {
   //
 
   /**
-   * 
+   * Procura o tipo da chave e diz se algum deles aceitou o valor.
    */
   protected validate(): boolean {
     this.getFnFromValue();
     return this._instance?.value ? true : false;
-  }
-
-  /**
-   * 
-   */
-  protected normalize() {
-    this._value = this._value.trim();
   }
 
 

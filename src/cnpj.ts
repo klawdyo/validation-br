@@ -81,51 +81,41 @@ import {
   EmptyValueException,
   InvalidChecksumException,
   InvalidFormatException,
+  RepeatedSequenceException,
 } from './_exceptions/ValidationBRError';
 import { Random } from './_helpers/random';
 import { Base } from './base';
 import {
   sumToDV,
-  clearValue,
-} from './_helpers/utils';
+  checkRepeatedSequence } from './_helpers/utils';
 
 export class CNPJ extends Base {
   protected _mask = '00.000.000/0000-00';
 
+  /**
+   * 14 caracteres, com ou sem os pontos, a barra e o hífen da máscara.
+   * Os 12 primeiros podem ter letras (CNPJ alfanumérico); a flag `i` aceita minúsculas.
+   * Ex.: `11.222.333/0001-81` ou `12ABC34501DE35`
+   */
+  private static readonly _pattern = /^[0-9A-Z]{2}\.?[0-9A-Z]{3}\.?[0-9A-Z]{3}\/?[0-9A-Z]{4}-?\d{2}$/i;
+
   constructor(protected _value: string) {
     super(_value);
-    this.normalize();
 
-    if (!this.validate()) {
+    // O formato é conferido antes de qualquer limpeza, com o valor exatamente como chegou
+    if (!CNPJ._matches(this._value)) {
+      throw new InvalidFormatException();
+    }
+
+    this._value = CNPJ._normalize(this._value);
+
+    if (checkRepeatedSequence(this._value)) {
+      throw new RepeatedSequenceException();
+    }
+
+    if (!CNPJ._check(this._value)) {
       throw new InvalidChecksumException();
     }
-  }
-
-  //
-  //
-  //
-  //
-  //
-
-  protected normalize(): void {
-    this._value = this._value.replace(/[\s/.-]/g, '').toUpperCase();
-  }
-
-  /**
-   * validate()
-   * Valida se um número é válido e
-   * retorna uma exceção se não estiver
-   *
-   */
-  protected validate(): boolean {
-    const cnpj = clearValue(this._value, 14, {
-      rejectEmpty: true,
-      rejectIfLonger: true,
-      rejectIfShorter: true,
-      rejectEqualSequence: true,
-    });
-
-    return CNPJ.checksum(cnpj.substring(0, 12)) === cnpj.substring(12, 14);
   }
 
   //
@@ -169,6 +159,43 @@ export class CNPJ extends Base {
     
     const fullNumber = `${num}0001`;
     return new CNPJ(`${fullNumber}${CNPJ.checksum(fullNumber)}`);
+  }
+
+  //
+  //
+  //
+  //
+  //
+  //
+
+  /**
+   * _matches()
+   * Confere se o valor segue o formato do CNPJ. Não aceita espaços.
+   * Usa a string original, por isso deve rodar antes do _normalize().
+   */
+  private static _matches(value: string): boolean {
+    return typeof value === 'string' && CNPJ._pattern.test(value);
+  }
+
+  /**
+   * _normalize()
+   * Remove os pontos, a barra e o hífen e converte para maiúsculas.
+   * Só deve receber um valor que já passou pelo _matches().
+   */
+  private static _normalize(value: string): string {
+    return value.replace(/[./-]/g, '').toUpperCase();
+  }
+
+  /**
+   * _check()
+   * Rejeita sequências repetidas e compara o dígito verificador informado com o calculado.
+   * Recebe o valor normalizado, com 14 caracteres.
+   */
+  private static _check(value: string): boolean {
+    return (
+      !checkRepeatedSequence(value) &&
+      CNPJ.checksum(value.substring(0, 12)) === value.substring(12, 14)
+    );
   }
 }
 

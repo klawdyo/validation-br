@@ -349,7 +349,7 @@ import { isJudicialProcess } from 'validation-br'
 import { JudicialProcess } from 'validation-br/judicial-process'
 
 // Valida
-isJudicialProcess('20802520125150049') //-> true
+isJudicialProcess('00110060720168200100') //-> true
 isJudicialProcess('0011006-07.2016.8.20.0100') //-> true
 isJudicialProcess('00110060720168200101') //-> false
 
@@ -961,6 +961,11 @@ Github actions executados nas versões 18, 20, 22 e 24 do Node, buildando e vali
 
 # Changelog
 
+- **05/12/2026**:
+  - Formato estrito em todos os documentos, no padrão do CIB: o formato é conferido antes do dígito verificador, espaços nas pontas e separadores fora do lugar tornam o valor inválido. Veja [Formato estrito](#formato-estrito)
+  - Corrigido o `value` de CNH, CAEPF, PIS/PASEP, Renavam, título de eleitor, NUP17, certidão e processo judicial, que guardava espaços e barras aceitos na validação (ex.: `new CNH('771/03745603').value` era `'771/03745603'`)
+  - Vazio, curto e longo lançam `InvalidFormatException` (antes `EmptyValueException`, `TooShortException` e `TooLongException`); `Email` e `UUID` também passam a lançar `InvalidFormatException`
+  - `isEmail()` não faz mais `trim()`
 - **04/12/2026**:
   - `CBISinter` foi renomeada para `CIB` (Cadastro Imobiliário Brasileiro). O nome anterior estava errado: a sigla é CIB e o SINTER é o sistema que emite o código. O atalho `isCBISinter` virou `isCIB`, o submódulo `validation-br/cbi_sinter` virou `validation-br/cib` e `cbiSinterSchema` virou `cibSchema`
   - Corrigido o dígito verificador dos códigos só com números (os antigos NIRF), que usam o módulo 11. Antes todo código usava o módulo 31
@@ -1036,6 +1041,38 @@ Github actions executados nas versões 18, 20, 22 e 24 do Node, buildando e vali
 # Decisões da lib
 
 Escolhas que a `validation-br` fez onde a norma deixa espaço ou onde a prática dos bancos difere dela. Ficam registradas aqui para que o comportamento não pareça um erro.
+
+## Formato estrito
+
+Uma classe de validação não aceita valor fora do padrão do documento. O formato é conferido no valor exatamente como chegou, antes de qualquer limpeza, e só depois vem o dígito verificador.
+
+- **Espaço nas pontas é inválido.** `isCPF(' 123.456.789-09')` e `isCPF('123.456.789-09 ')` são `false`. A lib não faz `trim()`: quem recebe o valor de um formulário decide se limpa antes de validar.
+- **Separadores só onde o documento usa.** Cada documento aceita só números ou os separadores da sua máscara, nas posições certas. Um separador fora do lugar (`133/782/710-00`, `ABC1-234`) torna o valor inválido.
+- **O `value` sai sempre limpo.** Depois de validado, o valor guarda só os caracteres do documento, sem separadores.
+- **Erros de formato.** Vazio, curto, longo, separador errado e valor que não é texto lançam `InvalidFormatException`. Dígito errado lança `InvalidChecksumException`, e sequência repetida (`111.111.111-11`) lança `RepeatedSequenceException`.
+
+| Documento | Formatos aceitos |
+|---|---|
+| CPF | `000.000.000-00` (pontos e hífen opcionais) |
+| CNPJ | `00.000.000/0000-00` (pontos, barra e hífen opcionais; letras nos 12 primeiros) |
+| CNH | `00000000000`, `000000000-00` ou `000.000.000-00` |
+| CAEPF | `000.000.000/000-00` (separadores opcionais) |
+| PIS/PASEP | `000.00000.00-0` (separadores opcionais) |
+| Renavam | `0000000000-0` (hífen opcional) |
+| NUP17 | `00000.000000/0000-00` (separadores opcionais) |
+| Título de eleitor | `0000 0000 0000`, `0000.0000.0000` ou só números |
+| Certidão | 32 dígitos; entre os grupos, um espaço, ponto ou hífen opcional |
+| Processo judicial | `0000000-00.0000.0.00.0000` (separadores opcionais) |
+| Placa | `AAA-0000` ou `AAA0A00` (hífen opcional, maiúsculas ou minúsculas) |
+| CEP | `00000-000`, `00.000-000` ou `00000000` |
+| Código de rastreio | `AA000000000AA`, sem separadores |
+| Boleto | código de barras com 44 dígitos, ou linha digitável `00000.00000 00000.000000 00000.000000 0 00000000000000` (pontos e espaços opcionais) |
+| Telefone | qualquer combinação de parênteses, hífens e espaços entre os dígitos; o que sobrar precisa ser `+55` (opcional), o DDD e o número |
+| UUID | UUID v4, com ou sem hífens |
+| UF | 2 letras |
+| E-mail | regras da `isEmail()`, sem espaços |
+
+O telefone é a exceção: como cada pessoa escreve de um jeito, os parênteses, hífens e espaços são removidos antes de conferir o número. Espaço nas pontas continua inválido.
 
 ## Pix
 

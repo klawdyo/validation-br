@@ -47,7 +47,7 @@ import {
   InvalidChecksumException,
   InvalidFormatException,
 } from './_exceptions/ValidationBRError';
-import { sumElementsByMultipliers, clearValue } from './_helpers/utils';
+import { sumElementsByMultipliers } from './_helpers/utils';
 
 import { Base } from './base';
 import { Random } from './_helpers/random';
@@ -55,51 +55,26 @@ import { Random } from './_helpers/random';
 export class PostalTrackCode extends Base {
   protected _mask = null;
 
-  constructor(value: string) {
-    super(value);
-    this.normalize();
-    this.validate();
-  }
-
-  //
-  //
-  //
-  //
-  //
-  //
-
   /**
-   *
-   *
-   *
+   * Formato aceito: 2 letras, 9 dígitos (o último é o DV) e 2 letras, sem separadores.
+   * A flag `i` aceita minúsculas.
+   * Ex.: `PN718252423BR`
    */
-  protected normalize(): void {
-    this._value = this._value.toLocaleUpperCase().trim();
-  }
+  private static readonly _pattern = /^[A-Z]{2}\d{9}[A-Z]{2}$/i;
 
-  /**
-   * validate()
-   * Valida se um número é válido e
-   * retorna uma exceção se não estiver
-   *
-   * @param {String|Number} value Número a ser validado
-   * @returns {Boolean}
-   */
-  protected validate(): boolean {
-    if (!/^[a-z]{2}([\d]{9})[a-z]{2}$/gi.test(String(this._value))) {
+  constructor(protected _value: string) {
+    super(_value);
+
+    // O formato é conferido antes de qualquer limpeza, com o valor exatamente como chegou
+    if (!PostalTrackCode._matches(this._value)) {
       throw new InvalidFormatException();
     }
 
-    const postalCode = clearValue(this._value.substring(2, 11), 9);
+    this._value = PostalTrackCode._normalize(this._value);
 
-    if (
-      PostalTrackCode.checksum(postalCode.substring(0, 8)) !==
-      postalCode.substring(8, 9)
-    ) {
+    if (!PostalTrackCode._check(this._value)) {
       throw new InvalidChecksumException();
     }
-
-    return true;
   }
 
   //
@@ -154,5 +129,39 @@ export class PostalTrackCode extends Base {
     const DV = specifity ? specifity.dv : 11 - rest;
 
     return String(DV);
+  }
+
+  //
+  //
+  //
+  //
+  //
+  //
+
+  /**
+   * _matches()
+   * Confere se o valor segue o formato do código de rastreio. Não aceita espaços.
+   * Usa a string original, por isso deve rodar antes do _normalize().
+   */
+  private static _matches(value: string): boolean {
+    return typeof value === 'string' && PostalTrackCode._pattern.test(value);
+  }
+
+  /**
+   * _normalize()
+   * Converte para maiúsculas.
+   * Só deve receber um valor que já passou pelo _matches().
+   */
+  private static _normalize(value: string): string {
+    return value.toUpperCase();
+  }
+
+  /**
+   * _check()
+   * Compara o dígito verificador (11º caractere) com o calculado a partir dos 8 dígitos anteriores.
+   * Recebe o código normalizado, com 13 caracteres.
+   */
+  private static _check(value: string): boolean {
+    return PostalTrackCode.checksum(value.substring(2, 10)) === value.substring(10, 11);
   }
 }

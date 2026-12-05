@@ -83,52 +83,28 @@ export class CEP extends Base {
     [UF.MS.value]: [['79000000', '79999999']],
   };
 
+  /**
+   * Formato aceito: 8 dígitos, só números, com hífen ou com ponto e hífen.
+   * Ex.: `59000-000`, `59.000-000` ou `59000000`
+   *
+   * @link https://regex101.com/r/uQJuUM/1
+   */
+  private static readonly _pattern = /^(\d{2}\.?\d{3}-|\d{5}-?)\d{3}$/;
+
   constructor(protected _value: string, options?: ValidationOptions) {
     super(_value);
 
-    if (!this.validate(options)) {
+    // O formato é conferido antes de qualquer limpeza, com o valor exatamente como chegou
+    if (!CEP._matches(this._value)) {
       throw new InvalidFormatException();
     }
 
-    this.normalize();
-  }
+    this._value = CEP._normalize(this._value);
 
-  //
-  //
-  //
-  //
-  //
-  //
-
-  /**
-   * 
-   * 
-   * 
-   */
-  protected normalize(): void {
-    this._value = this._value.replace(/[.-]/g, '');
-  }
-
-  /**
-   * validate()
-   * Valida se um número é válido e
-   * retorna uma exceção se não estiver
-   *
-   * @link https://regex101.com/r/uQJuUM/1
-   * 
-   *
-   */
-  protected validate(options?: ValidationOptions): boolean {
-    const rgx = /^(\d{2}\.?\d{3}-|\d{5}-?)\d{3}$/;
-    const isValidFormat = rgx.test(this._value);
-    if (!isValidFormat) return false;
-
-    // Valida se tiver estado
-    if (options?.uf) {
-      return CEP.getUFByCEP(this._value).short === options.uf.short;
+    // Com a opção `uf`, o CEP precisa estar na faixa do estado informado
+    if (!CEP._check(this._value, options)) {
+      throw new InvalidFormatException();
     }
-
-    return true;
   }
 
   /**
@@ -207,6 +183,43 @@ export class CEP extends Base {
    */
   static getRangesByUF(uf: UF) {
     return CEP._ranges[uf.value];
+  }
+
+  //
+  //
+  //
+  //
+  //
+  //
+
+  /**
+   * _matches()
+   * Confere se o valor segue o formato do CEP. Não aceita espaços nem barras.
+   * Usa a string original, por isso deve rodar antes do _normalize().
+   */
+  private static _matches(value: string): boolean {
+    return typeof value === 'string' && CEP._pattern.test(value);
+  }
+
+  /**
+   * _normalize()
+   * Remove o ponto e o hífen.
+   * Só deve receber um valor que já passou pelo _matches().
+   */
+  private static _normalize(value: string): string {
+    return value.replace(/[.-]/g, '');
+  }
+
+  /**
+   * _check()
+   * Sem a opção `uf`, todo CEP no formato é aceito. Com ela, o CEP precisa estar
+   * na faixa do estado. Recebe o CEP normalizado, com 8 dígitos.
+   * Lança NotFoundCEPException se o CEP não estiver em nenhuma faixa.
+   */
+  private static _check(value: string, options?: ValidationOptions): boolean {
+    if (!options?.uf) return true;
+
+    return CEP.getUFByCEP(value).short === options.uf.short;
   }
 }
 

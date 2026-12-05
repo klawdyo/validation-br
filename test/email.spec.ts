@@ -8,8 +8,8 @@ describe('Email', () => {
       expect(email).toBeDefined();
     });
 
-    test('Deve normalizar e expor value, local e domain corretamente', () => {
-      const email = new Email('  Fulano@Exemplo.COM  ');
+    test('Deve converter para minúsculas e expor value, local e domain corretamente', () => {
+      const email = new Email('Fulano@Exemplo.COM');
 
       expect(email.value).toBe('fulano@exemplo.com');
       expect(email.local).toBe('fulano');
@@ -18,7 +18,7 @@ describe('Email', () => {
 
     test.each([
       'a@b.co',
-      '  User.Name+tag@Sub.V2.Gov.BR  ',
+      'User.Name+tag@Sub.V2.Gov.BR',
       'user_name-1@example.com',
       "!#$%&'*+-/=?^_`{|}~@example.org",
       'user@example.xn--p1ai',
@@ -28,6 +28,8 @@ describe('Email', () => {
 
     test.each([
       'a@__+..+',
+      ' fulano@exemplo.com', // espaço antes
+      'fulano@exemplo.com ', // espaço depois
       '.a@b.com',
       'a.@b.com',
       'a..b@b.com',
@@ -75,7 +77,7 @@ describe('Email', () => {
 
   describe('mask', () => {
     test('Deve retornar o valor padrão normalizado', () => {
-      const normal = new Email('  Fulano@Exemplo.COM  ');
+      const normal = new Email('Fulano@Exemplo.COM');
       const short = new Email('a@b.com');
 
       expect(normal.mask()).toBe('fulano@exemplo.com');
@@ -85,7 +87,7 @@ describe('Email', () => {
 
   describe('toString', () => {
     test('Deve exibir o valor normalizado', () => {
-      const email = new Email('  Fulano@Exemplo.COM  ');
+      const email = new Email('Fulano@Exemplo.COM');
 
       expect(email.toString()).toBe('fulano@exemplo.com');
       expect(email.value).toBe('fulano@exemplo.com');
@@ -133,7 +135,7 @@ describe('Email', () => {
 
     test.each([
       'a@b.co',
-      '  User.Name+tag@Sub.V2.Gov.BR  ',
+      'User.Name+tag@Sub.V2.Gov.BR',
       'user_name-1@example.com',
       "!#$%&'*+-/=?^_`{|}~@example.org",
       'user@example.xn--p1ai',
@@ -143,6 +145,8 @@ describe('Email', () => {
 
     test.each([
       'a@__+..+',
+      ' fulano@exemplo.com', // espaço antes
+      'fulano@exemplo.com ', // espaço depois
       '.a@b.com',
       'a.@b.com',
       'a..b@b.com',

@@ -63,10 +63,14 @@ type MaskSettings = {
 export class Phone extends Base {
   protected _mask = null;
 
-  // Fixos (STFC/SCM): 8 dígitos iniciados em 2 a 6 — Resolução Anatel nº 749/2022, art. 11, I, "a".
-  // Celulares (SMP): 9 dígitos iniciados em 9.
-  private _regex = /^(?<ddi>\+55)?(?<ddd>\d{2})(?<phone>9\d{8}|[2-6]\d{7})$/;
-  // private _parts = { ddd: '', phone: '', isMobile: false };
+  /**
+   * Formato do número depois de limpo (sem parênteses, hífens e espaços):
+   * `+55` opcional, DDD com 2 dígitos e o número.
+   * Fixos (STFC/SCM): 8 dígitos iniciados em 2 a 6 — Resolução Anatel nº 749/2022, art. 11, I, "a".
+   * Celulares (SMP): 9 dígitos iniciados em 9.
+   */
+  private static readonly _pattern =
+    /^(?<ddi>\+55)?(?<ddd>\d{2})(?<phone>9\d{8}|[2-6]\d{7})$/;
   private static _ddds: string[] = [
     '11', '12', '13', '14', '15', '16', '17', '18', '19', '21',
     '22', '24', '27', '28', '31', '32', '33', '34', '35', '37',
@@ -84,10 +88,16 @@ export class Phone extends Base {
 
   constructor(protected _value: string) {
     super(_value);
-    this.normalize();
+
+    // Telefone não tem formato padrão: o _matches() limpa os separadores e confere o que sobra
+    if (!Phone._matches(this._value)) {
+      throw new InvalidFormatException();
+    }
+
+    this._value = Phone._normalize(this._value);
     this.parse();
 
-    if (!this.validate()) {
+    if (!Phone._check(this._value)) {
       throw new DDDNotFoundException();
     }
   }
@@ -110,42 +120,16 @@ export class Phone extends Base {
 
   /**
    *
-   * Remove os caracteres especiais e somente eles.
-   * Não remove letras e outros caracteres estranhos para evitar que
-   * o validador acabe aceitando um número com letras, por exemplo.
-   *
-   */
-  protected normalize(): string {
-    const clearedNum = this._value.replace(/([()\s-])/g, '');
-    return (this._value = clearedNum);
-  }
-
-  /**
-   *
-   * Separa o número em ddi, ddd e número
+   * Separa o número normalizado (`+55DDNNNNNNNNN`) em ddi, ddd e número
    *
    */
   protected parse() {
-    const match = this._regex.exec(this._value);
+    const groups = Phone._pattern.exec(this._value)!.groups!;
 
-    if (match?.groups) {
-      this._ddi = match.groups.ddi || '+55';
-      this._ddd = match.groups.ddd;
-      this._phone = match.groups.phone;
-      this._isMobile = match.groups.phone.length === 9;
-      this._value = `${this._ddi}${this._ddd}${this._phone}`;
-    } else {
-      throw new InvalidFormatException();
-    }
-  }
-
-  /**
-   *
-   * Verifica se o DDD localizado existe na lista de DDDs
-   *
-   */
-  protected validate(): boolean {
-    return Phone._ddds.includes(this._ddd);
+    this._ddi = groups.ddi;
+    this._ddd = groups.ddd;
+    this._phone = groups.phone;
+    this._isMobile = groups.phone.length === 9;
   }
 
   /**
@@ -202,6 +186,56 @@ export class Phone extends Base {
     const phone = `+55${ddd}${firstPart}${number}`;
 
     return new Phone(phone);
+  }
+
+  //
+  //
+  //
+  //
+  //
+  //
+
+  /**
+   * _clean()
+   * Remove parênteses, hífens e espaços em qualquer posição do número.
+   * Não remove letras, pontos ou outros caracteres: eles fazem o número ser rejeitado.
+   */
+  private static _clean(value: string): string {
+    return value.replace(/[() -]/g, '');
+  }
+
+  /**
+   * _matches()
+   * Telefone não segue um formato fixo (cada pessoa escreve de um jeito), então os
+   * separadores são removidos antes de conferir o número.
+   * Espaço antes ou depois do número não é aceito, como nos outros documentos.
+   */
+  private static _matches(value: string): boolean {
+    return (
+      typeof value === 'string' &&
+      !/^\s|\s$/.test(value) &&
+      Phone._pattern.test(Phone._clean(value))
+    );
+  }
+
+  /**
+   * _normalize()
+   * Remove os separadores e acrescenta o `+55` quando ele não foi informado.
+   * Ex.: `(84) 99999-9999` -> `+5584999999999`
+   * Só deve receber um valor que já passou pelo _matches().
+   */
+  private static _normalize(value: string): string {
+    const cleaned = Phone._clean(value);
+
+    return cleaned.startsWith('+55') ? cleaned : `+55${cleaned}`;
+  }
+
+  /**
+   * _check()
+   * Confere se o DDD existe. Recebe o número normalizado (`+55DDNNNNNNNNN`).
+   */
+  private static _check(value: string): boolean {
+    return Phone._ddds.includes(value.substring(3, 5));
   }
 }
 

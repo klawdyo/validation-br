@@ -14,21 +14,34 @@ export class CarPlate extends Base {
 
   protected _mask: string = '000-0000'
 
+  /**
+   * Formato aceito: placa antiga (AAA0000) ou Mercosul (AAA0A00), com ou sem o hífen
+   * depois das 3 letras. A flag `i` aceita minúsculas.
+   * Ex.: `ABC-1234`, `ABC1D23` ou `abc1d23`
+   */
+  private static readonly _pattern = /^[A-Z]{3}-?[0-9][A-Z0-9][0-9]{2}$/i;
+
   constructor(protected _value: string) {
     super(_value)
-    this.normalize()
-    if (!this.validate()) throw new InvalidFormatException()
-    this._unmask()
+
+    // O formato é conferido antes de qualquer limpeza, com o valor exatamente como chegou
+    if (!CarPlate._matches(this._value)) throw new InvalidFormatException()
+
+    this._value = CarPlate._normalize(this._value)
   }
 
-  // 
-  // 
-  // 
-  // 
-  // 
+  //
+  //
+  //
+  //
+  //
 
+  /**
+   * Diz se a placa da instância segue o formato.
+   * Como o construtor já rejeita uma placa inválida, sempre devolve true numa instância.
+   */
   validate() {
-    return /^[A-Z]{3}-?[0-9][A-Z0-9][0-9]{2}$/i.test(this._value)
+    return CarPlate._matches(this._value)
   }
 
   /**
@@ -39,27 +52,29 @@ export class CarPlate extends Base {
     return `${this._value.slice(0, 3)}-**${this._value.slice(5, 7)}`;
   }
 
-  // 
-  // 
-  // PROTECTED
-  // 
-  // 
+  //
+  //
+  // PRIVATE
+  //
+  //
 
   /**
-   * Padroniza o valor, sem modificar a ponto de permitir que a validação aceite um valor inválido
-   * Ex.: AAA0-000 é inválido. Normalize() não pode modificar isso.
+   * _matches()
+   * Confere se o valor segue o formato da placa. Não aceita espaços.
+   * Usa a string original, por isso deve rodar antes do _normalize(): assim
+   * `AAA0-000` continua inválido, porque o hífen fora do lugar ainda está lá.
    */
-  protected normalize(): void {
-    this._value = this._value.toLocaleUpperCase().trim()//.replace(/[-]+/g, '')
+  private static _matches(value: string): boolean {
+    return typeof value === 'string' && CarPlate._pattern.test(value);
   }
 
   /**
-   * Remove a máscara após a normalização e a validação, para evitar que o valor
-   * AAAA-000 seja validado. Ele seria validado quando o traço fosse removido, então
-   * o _unmask é chamado apenas após a validação.
+   * _normalize()
+   * Remove o hífen e converte para maiúsculas.
+   * Só deve receber um valor que já passou pelo _matches().
    */
-  private _unmask(): void {
-    this._value = this._value.replace(/[-]+/g, '');
+  private static _normalize(value: string): string {
+    return value.replace('-', '').toUpperCase();
   }
 
 

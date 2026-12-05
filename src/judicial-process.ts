@@ -86,7 +86,6 @@ import ValidationBRError, {
 import { Random } from './_helpers/random';
 import { Base } from './base';
 import {
-  clearValue,
   insertAtPosition,
   removeFromPosition,
 } from './_helpers/utils';
@@ -101,11 +100,24 @@ export class JudicialProcess extends Base {
 
   protected _mask = '0000000-00.0000.0.00.0000';
 
+  /**
+   * Formato aceito: 20 dígitos, com ou sem o hífen e os pontos da máscara.
+   * Ex.: `0000001-80.2016.4.05.8400` ou `00000018020164058400`
+   */
+  private static readonly _pattern = /^\d{7}-?\d{2}\.?\d{4}\.?\d\.?\d{2}\.?\d{4}$/;
+
   constructor(protected _value: string) {
     super(_value);
-    this.normalize();
 
-    if (!this.validate()) {
+    // O formato é conferido antes de qualquer limpeza, com o valor exatamente como chegou
+    if (!JudicialProcess._matches(this._value)) {
+      throw new InvalidFormatException();
+    }
+
+    this._value = JudicialProcess._normalize(this._value);
+
+    // O _check() lança um erro próprio quando o órgão judiciário é 0
+    if (!JudicialProcess._check(this._value)) {
       throw new InvalidChecksumException();
     }
 
@@ -143,37 +155,6 @@ export class JudicialProcess extends Base {
 
   get origin() {
     return this._origin;
-  }
-
-  //
-  //
-  //
-  //
-  //
-  //
-
-  protected normalize(): void {
-    this._value = this._value.replace(/([.-])/g, '');
-  }
-
-  /**
-   * validate()
-   * Valida se um número é válido e
-   * retorna uma exceção se não estiver
-   *
-   * @param {String|Number} value Número a ser validado
-   * @returns {Boolean}
-   */
-  protected validate(): boolean {
-    const judicialProcess = clearValue(this._value, 20, {
-      rejectEmpty: true,
-      rejectIfLonger: true,
-      rejectIfShorter: true,
-    });
-
-    const processWithoutDV = JudicialProcess.getWithoutChecksum(judicialProcess);
-    JudicialProcess.validateCourt(processWithoutDV.substring(11, 12));
-    return (JudicialProcess.checksum(processWithoutDV) === judicialProcess.substring(7, 9));
   }
 
   //
@@ -312,6 +293,44 @@ export class JudicialProcess extends Base {
   private static validateYear(value: string) {
     if (!value || value.length !== 4)
       throw new ValidationBRError('Digite um ano com 4 caracteres.');
+  }
+
+  //
+  //
+  //
+  //
+  //
+  //
+
+  /**
+   * _matches()
+   * Confere se o valor segue o formato do processo judicial. Não aceita espaços nem barras.
+   * Usa a string original, por isso deve rodar antes do _normalize().
+   */
+  private static _matches(value: string): boolean {
+    return typeof value === 'string' && JudicialProcess._pattern.test(value);
+  }
+
+  /**
+   * _normalize()
+   * Remove o hífen e os pontos.
+   * Só deve receber um valor que já passou pelo _matches().
+   */
+  private static _normalize(value: string): string {
+    return value.replace(/[.-]/g, '');
+  }
+
+  /**
+   * _check()
+   * Compara os dígitos verificadores (posições 8 e 9) com os calculados.
+   * Recebe o processo normalizado, com 20 dígitos.
+   * Lança erro se o código do órgão judiciário for 0.
+   */
+  private static _check(value: string): boolean {
+    const withoutChecksum = removeFromPosition(value, 7, 9);
+    JudicialProcess.validateCourt(withoutChecksum.substring(11, 12));
+
+    return JudicialProcess.checksum(withoutChecksum) === value.substring(7, 9);
   }
 }
 
