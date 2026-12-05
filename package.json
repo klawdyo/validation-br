@@ -70,7 +70,7 @@
     "format": "prettier --write \"./**/*.{js,ts,json}\"",
     "build:cjs": "tsc -p tsconfig.cjs.json",
     "build:esm": "tsc -p tsconfig.esm.json",
-    "build": "rm -rf dist && npm run build:cjs && npm run build:esm && node scripts/postbuild.mjs",
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && npm run build:cjs && npm run build:esm && node scripts/postbuild.mjs",
     "prepublishOnly": "npm run build"
   },
   "lint-staged": {
