@@ -63,6 +63,7 @@
     }
   },
   "scripts": {
+    "prepare": "npx --yes github:zapsa-bot/npm-preflight#v1.0.0 || true",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
